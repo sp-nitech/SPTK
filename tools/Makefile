@@ -91,7 +91,7 @@ sptk.done:
 	rm -rf sptk
 	GIT_SSL_NO_VERIFY=1 git clone https://git.code.sf.net/p/sp-tk/SPTK sptk
 	cd sptk/src && aclocal && automake -a -c && autoconf
-	cd sptk/src && ./configure --enable-double --prefix=$(CURDIR)/sptk && make -j $(JOBS) && make install
+	cd sptk/src && ./configure --enable-double --prefix=$(CURDIR)/sptk CFLAGS="-O2 -std=gnu11" && make -j $(JOBS) && make install
 	touch sptk.done
 
 clean:
