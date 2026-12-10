@@ -227,7 +227,7 @@ class DataTransform : public DataTransformInterface {
   const T2 minimum_value_;
   const T2 maximum_value_;
 
-  DataTransform<T1, T2>(const DataTransform<T1, T2>&);
+  DataTransform(const DataTransform&);
   void operator=(const DataTransform<T1, T2>&);
 };
 

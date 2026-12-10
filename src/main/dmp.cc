@@ -110,7 +110,7 @@ class DataDump : public DataDumpInterface {
   const int minimum_index_;
   const int maximum_index_;
 
-  DISALLOW_COPY_AND_ASSIGN(DataDump<T>);
+  DISALLOW_COPY_AND_ASSIGN(DataDump);
 };
 
 class DataDumpWrapper {

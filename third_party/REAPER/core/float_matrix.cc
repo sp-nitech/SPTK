@@ -30,7 +30,11 @@ FloatMatrix::FloatMatrix() {
 }
 
 FloatMatrix::FloatMatrix(const FloatMatrix &m) {
+#if 0
   clear();
+#else
+  data_ = NULL;
+#endif
   resize(m.x_size_, m.y_size_);
   for (uint32_t i = 0; i < x_size_ * y_size_; i++) {
     data_[i] = m.data_[i];

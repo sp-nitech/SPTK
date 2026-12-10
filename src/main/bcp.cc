@@ -178,7 +178,7 @@ class BlockCopy : public BlockCopyInterface {
   const T pad_value_;
   const bool is_ascii_;
 
-  DISALLOW_COPY_AND_ASSIGN(BlockCopy<T>);
+  DISALLOW_COPY_AND_ASSIGN(BlockCopy);
 };
 
 class BlockCopyWrapper {
