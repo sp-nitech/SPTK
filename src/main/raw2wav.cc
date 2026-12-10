@@ -129,7 +129,7 @@ class WavWriter final : public AudioWriterInterface {
  private:
   drwav_data_format format_;
 
-  DISALLOW_COPY_AND_ASSIGN(WavWriter<T>);
+  DISALLOW_COPY_AND_ASSIGN(WavWriter);
 };
 
 class AudioWriterWrapper {

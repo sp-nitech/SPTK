@@ -129,7 +129,7 @@ class ByteSwap : public ByteSwapInterface {
   const int end_address_;
   const int end_offset_;
 
-  DISALLOW_COPY_AND_ASSIGN(ByteSwap<T>);
+  DISALLOW_COPY_AND_ASSIGN(ByteSwap);
 };
 
 class ByteSwapWrapper {

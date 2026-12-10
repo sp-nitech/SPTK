@@ -55,7 +55,7 @@ bats.done:
 cppcheck.done:
 	rm -rf cppcheck
 	git clone https://github.com/danmar/cppcheck.git -b $(CPPCHECK_VERSION) --single-branch --depth 1
-	cd cppcheck && make -j $(JOBS) MATCHCOMPILER=yes HAVE_RULES=yes CXXFLAGS="-O2 -DNDEBUG -Wall -Wno-sign-compare -Wno-unused-function -Wno-multichar"
+	cd cppcheck && make -j $(JOBS) MATCHCOMPILER=yes CXXFLAGS="-O2 -DNDEBUG -Wall -Wno-sign-compare -Wno-unused-function -Wno-multichar"
 	touch cppcheck.done
 
 doxygen.done:
@@ -91,7 +91,7 @@ sptk.done:
 	rm -rf sptk
 	GIT_SSL_NO_VERIFY=1 git clone https://git.code.sf.net/p/sp-tk/SPTK sptk
 	cd sptk/src && aclocal && automake -a -c && autoconf
-	cd sptk/src && ./configure --enable-double --prefix=$(CURDIR)/sptk && make -j $(JOBS) && make install
+	cd sptk/src && ./configure --enable-double --prefix=$(CURDIR)/sptk CFLAGS="-O2 -std=gnu11" && make -j $(JOBS) && make install
 	touch sptk.done
 
 clean:

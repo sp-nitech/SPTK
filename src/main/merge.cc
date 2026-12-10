@@ -174,7 +174,7 @@ class VectorMerge : public VectorMergeInterface {
   bool has_vector_;
   std::vector<T> insert_vector_;
 
-  DISALLOW_COPY_AND_ASSIGN(VectorMerge<T>);
+  DISALLOW_COPY_AND_ASSIGN(VectorMerge);
 };
 
 class VectorMergeWrapper {

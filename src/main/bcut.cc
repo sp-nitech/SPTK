@@ -117,7 +117,7 @@ class BinaryCut : public BinaryCutInterface {
   const int end_number_;
   const int block_length_;
 
-  DISALLOW_COPY_AND_ASSIGN(BinaryCut<T>);
+  DISALLOW_COPY_AND_ASSIGN(BinaryCut);
 };
 
 class BinaryCutWrapper {

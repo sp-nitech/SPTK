@@ -232,7 +232,7 @@ class WavReader final : public AudioReader<T> {
 
   drwav wav_;
 
-  DISALLOW_COPY_AND_ASSIGN(WavReader<T>);
+  DISALLOW_COPY_AND_ASSIGN(WavReader);
 };
 
 template <typename T>
@@ -298,7 +298,7 @@ class Mp3Reader final : public AudioReader<T> {
 
   drmp3 mp3_;
 
-  DISALLOW_COPY_AND_ASSIGN(Mp3Reader<T>);
+  DISALLOW_COPY_AND_ASSIGN(Mp3Reader);
 };
 
 template <typename T>
@@ -364,7 +364,7 @@ class FlacReader final : public AudioReader<T> {
 
   drflac* flac_;
 
-  DISALLOW_COPY_AND_ASSIGN(FlacReader<T>);
+  DISALLOW_COPY_AND_ASSIGN(FlacReader);
 };
 
 template <typename T>
@@ -436,7 +436,7 @@ class OggReader final : public AudioReader<T> {
 
   stb_vorbis* vorbis_;
 
-  DISALLOW_COPY_AND_ASSIGN(OggReader<T>);
+  DISALLOW_COPY_AND_ASSIGN(OggReader);
 };
 
 class AudioReaderWrapper {

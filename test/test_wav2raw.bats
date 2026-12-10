@@ -66,7 +66,7 @@ teardown() {
 
     # channel
     ffmpeg -y -i $tmp/input.wav -ac 2 $tmp/stereo_input.wav
-    ffmpeg -y -i $tmp/stereo_input.wav -map_channel 0.0.0 -f f64le $tmp/target.raw
+    ffmpeg -y -i $tmp/stereo_input.wav -af "pan=mono|c0=c0" -f f64le $tmp/target.raw
     for c in 0 1 2; do
         $sptk4/wav2raw -c $c +s $tmp/stereo_input.wav | $sptk4/x2x +sd | $sptk4/sopr -d 32768 > $tmp/output.raw
         run $sptk4/aeq $tmp/target.raw $tmp/output.raw
