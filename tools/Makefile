@@ -55,7 +55,7 @@ bats.done:
 cppcheck.done:
 	rm -rf cppcheck
 	git clone https://github.com/danmar/cppcheck.git -b $(CPPCHECK_VERSION) --single-branch --depth 1
-	cd cppcheck && make -j $(JOBS) MATCHCOMPILER=yes HAVE_RULES=yes CXXFLAGS="-O2 -DNDEBUG -Wall -Wno-sign-compare -Wno-unused-function -Wno-multichar"
+	cd cppcheck && make -j $(JOBS) MATCHCOMPILER=yes CXXFLAGS="-O2 -DNDEBUG -Wall -Wno-sign-compare -Wno-unused-function -Wno-multichar"
 	touch cppcheck.done
 
 doxygen.done:
