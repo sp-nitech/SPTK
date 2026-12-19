@@ -45,12 +45,27 @@ namespace sptk {
  * an output signal is obtained by applying @f$H(z)@f$ to an input signal in
  * time domain.
  *
+ * @f$P(z)@f$ and @f$Q(z)@f$ are realized as cascades of the second-order
+ * sections. If the sections are processed in ascending order of
+ * @f$\omega(m)@f$, the intermediate signals grow exponentially with @f$M@f$
+ * and the filter output becomes unstable for large @f$M@f$, especially when
+ * the filter coefficients vary with time. The growth is suppressed by
+ * processing the sections in the Leja ordering of the nominal frequencies
+ * @f$\pi m / (M + 1)@f$. Since the ordering does not depend on the filter
+ * coefficients, it is consistent with the internal states even if the filter
+ * coefficients vary with time.
+ *
  * [1] N. Sugamura and F. Itakura, &quot;Speech data compression by LSP speech
  *     analysis-synthesis technique,&quot; Journal of IEICE, vol. J64-A, no. 8,
  *     pp. 599-606, 1981.
  */
 class LineSpectralPairsDigitalFilter {
  public:
+  /**
+   * Ordering of second-order sections.
+   */
+  enum SectionOrderingType { kAscending = 0, kLeja, kNumSectionOrderingTypes };
+
   /**
    * Buffer for LineSpectralPairsDigitalFilter class.
    */
@@ -73,8 +88,11 @@ class LineSpectralPairsDigitalFilter {
 
   /**
    * @param[in] num_filter_order Order of filter coefficients, @f$M@f$.
+   * @param[in] section_ordering_type Ordering of second-order sections.
    */
-  explicit LineSpectralPairsDigitalFilter(int num_filter_order);
+  explicit LineSpectralPairsDigitalFilter(
+      int num_filter_order,
+      SectionOrderingType section_ordering_type = kAscending);
 
   virtual ~LineSpectralPairsDigitalFilter() {
   }
@@ -84,6 +102,13 @@ class LineSpectralPairsDigitalFilter {
    */
   int GetNumFilterOrder() const {
     return num_filter_order_;
+  }
+
+  /**
+   * @return Ordering of second-order sections.
+   */
+  SectionOrderingType GetSectionOrderingType() const {
+    return section_ordering_type_;
   }
 
   /**
@@ -116,8 +141,11 @@ class LineSpectralPairsDigitalFilter {
 
  private:
   const int num_filter_order_;
+  const SectionOrderingType section_ordering_type_;
 
   bool is_valid_;
+
+  std::vector<int> section_order_;
 
   DISALLOW_COPY_AND_ASSIGN(LineSpectralPairsDigitalFilter);
 };

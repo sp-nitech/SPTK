@@ -50,6 +50,14 @@ namespace sptk {
  * @f}
  * The LPC coefficients are derived from the LSP coefficients using the above
  * relation.
+ *
+ * If the second-order factors are multiplied in ascending order of
+ * @f$\omega(m)@f$, rounding errors grow exponentially with @f$M@f$. To avoid
+ * this, the factors are multiplied in the Leja ordering of the nominal
+ * frequencies @f$\pi m / (M + 1)@f$ [1].
+ *
+ * [1] C. F. Pedersen, &quot;Leja ordering LSFs for accurate estimation of
+ *     predictor coefficients,&quot; Proc. of Interspeech, pp. 2545-2548, 2011.
  */
 class LineSpectralPairsToLinearPredictiveCoefficients {
  public:
@@ -126,6 +134,9 @@ class LineSpectralPairsToLinearPredictiveCoefficients {
   const int num_asymmetric_polynomial_order_;
 
   bool is_valid_;
+
+  std::vector<int> symmetric_polynomial_indices_;
+  std::vector<int> asymmetric_polynomial_indices_;
 
   DISALLOW_COPY_AND_ASSIGN(LineSpectralPairsToLinearPredictiveCoefficients);
 };

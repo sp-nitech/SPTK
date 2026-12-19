@@ -16,7 +16,7 @@
 
 #include "SPTK/filter/line_spectral_pairs_digital_filter.h"
 
-#include <algorithm>  // std::fill, std::transform
+#include <algorithm>  // std::fill
 #include <cmath>      // std::cos
 #include <cstddef>    // std::size_t
 #include <vector>     // std::vector
@@ -24,11 +24,52 @@
 namespace sptk {
 
 LineSpectralPairsDigitalFilter::LineSpectralPairsDigitalFilter(
-    int num_filter_order)
-    : num_filter_order_(num_filter_order), is_valid_(true) {
+    int num_filter_order, SectionOrderingType section_ordering_type)
+    : num_filter_order_(num_filter_order),
+      section_ordering_type_(section_ordering_type),
+      is_valid_(true) {
   if (num_filter_order_ < 0) {
     is_valid_ = false;
     return;
+  }
+
+  // The coefficients at the even (odd) slots are used for the sections of
+  // the polynomial having the roots at the odd (even) LSP frequencies.
+  section_order_.resize(num_filter_order_);
+  for (int parity(0); parity < 2; ++parity) {
+    std::vector<int> indices;
+    for (int m(1 + parity); m <= num_filter_order_; m += 2) {
+      indices.push_back(m);
+    }
+    const int num_sections(static_cast<int>(indices.size()));
+    std::vector<int> ordering(num_sections);
+    switch (section_ordering_type_) {
+      case kAscending: {
+        for (int k(0); k < num_sections; ++k) {
+          ordering[k] = k;
+        }
+        break;
+      }
+      case kLeja: {
+        std::vector<double> nominal_points(num_sections);
+        for (int k(0); k < num_sections; ++k) {
+          nominal_points[k] =
+              std::cos(sptk::kPi * indices[k] / (num_filter_order_ + 1));
+        }
+        if (!sptk::ComputeLejaOrdering(nominal_points, &ordering)) {
+          is_valid_ = false;
+          return;
+        }
+        break;
+      }
+      default: {
+        is_valid_ = false;
+        return;
+      }
+    }
+    for (int k(0); k < num_sections; ++k) {
+      section_order_[2 * k + parity] = indices[ordering[k]];
+    }
   }
 }
 
@@ -63,9 +104,9 @@ bool LineSpectralPairsDigitalFilter::Run(
     return true;
   }
 
-  std::transform(filter_coefficients.begin() + 1, filter_coefficients.end(),
-                 buffer->ab_.begin(),
-                 [](double w) { return -2.0 * std::cos(w); });
+  for (int m(0); m < num_filter_order_; ++m) {
+    buffer->ab_[m] = -2.0 * std::cos(filter_coefficients[section_order_[m]]);
+  }
 
   const double* ab(&(buffer->ab_[0]));
   double* d1(&buffer->d1_[0]);

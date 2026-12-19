@@ -203,15 +203,15 @@ int main(int argc, char* argv[]) {
             << "Failed to check stability of linear predictive coefficients";
         sptk::PrintErrorMessage("lpccheck", error_message);
         return 1;
-      } else {
-        if (!linear_predictive_coefficients_stability_check.Run(
-                linear_predictive_coefficients, NULL, &is_stable, &buffer)) {
-          std::ostringstream error_message;
-          error_message
-              << "Failed to check stability of linear predictive coefficients";
-          sptk::PrintErrorMessage("lpccheck", error_message);
-          return 1;
-        }
+      }
+    } else {
+      if (!linear_predictive_coefficients_stability_check.Run(
+              linear_predictive_coefficients, NULL, &is_stable, &buffer)) {
+        std::ostringstream error_message;
+        error_message
+            << "Failed to check stability of linear predictive coefficients";
+        sptk::PrintErrorMessage("lpccheck", error_message);
+        return 1;
       }
     }
 

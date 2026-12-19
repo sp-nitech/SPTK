@@ -46,6 +46,33 @@ teardown() {
     done
 }
 
+@test "lspdf: section ordering" {
+    # The ordering does not change the filter if the coefficients are fixed.
+    $sptk3/x2x +sd $data | $sptk3/frame -l 400 -p 80 |
+        $sptk3/window -l 400 -w 1 -n 1 |
+        $sptk3/lpc -l 400 -m 12 |
+        $sptk3/lpc2lsp -m 12 | $sptk3/bcut +d -s 1300 -e 1312 > $tmp/1
+    $sptk3/nrand -l 19200 > $tmp/2
+    $sptk4/lspdf -m 12 -p 19200 -i 0 -w 0 $tmp/1 $tmp/2 > $tmp/3
+    $sptk4/lspdf -m 12 -p 19200 -i 0 -w 1 $tmp/1 $tmp/2 > $tmp/4
+    run $sptk4/aeq $tmp/3 $tmp/4
+    [ "$status" -eq 0 ]
+}
+
+@test "lspdf: high order" {
+    $sptk3/x2x +sd $data | $sptk3/frame -l 400 -p 80 |
+        $sptk3/window -l 400 -w 1 -n 1 |
+        $sptk3/lpc -l 400 -m 40 > $tmp/1
+    $sptk4/lpc2lsp -m 40 $tmp/1 > $tmp/2
+    $sptk3/nrand -l 19200 > $tmp/3
+    $sptk4/poledf -m 40 -p 80 $tmp/1 $tmp/3 > $tmp/4
+    $sptk4/lspdf -m 40 -p 80 -w 1 $tmp/2 $tmp/3 > $tmp/5
+    # The interpolation domains are different, so the outputs are not equal.
+    run bash -c "$sptk4/snr -o 0 $tmp/4 $tmp/5 | $sptk4/x2x +da |
+        awk '{ exit !(\$1 + 0 > 10) }'"
+    [ "$status" -eq 0 ]
+}
+
 @test "lspdf: identity" {
     $sptk3/step -l 10 > $tmp/1
     $sptk3/nrand -l 10 > $tmp/2

@@ -467,6 +467,44 @@ double Warp(double omega, double alpha, double theta) {
           std::atan2(alpha * std::sin(y), 1.0 - alpha * std::cos(y)));
 }
 
+bool ComputeLejaOrdering(const std::vector<double>& points,
+                         std::vector<int>* ordering) {
+  if (NULL == ordering) {
+    return false;
+  }
+
+  // Margin to break ties deterministically in favor of a smaller index.
+  const double kMargin(1e-9);
+
+  const int num_points(static_cast<int>(points.size()));
+  if (ordering->size() != static_cast<std::size_t>(num_points)) {
+    ordering->resize(num_points);
+  }
+  std::vector<bool> is_chosen(num_points, false);
+  std::vector<double> log_distance(num_points, 0.0);
+  for (int n(0); n < num_points; ++n) {
+    int best_index(-1);
+    double best_score(0.0);
+    for (int i(0); i < num_points; ++i) {
+      if (is_chosen[i]) continue;
+      const double score(0 == n ? std::fabs(points[i]) : log_distance[i]);
+      if (best_index < 0 || best_score + kMargin < score) {
+        best_index = i;
+        best_score = score;
+      }
+    }
+    is_chosen[best_index] = true;
+    (*ordering)[n] = best_index;
+    for (int i(0); i < num_points; ++i) {
+      if (!is_chosen[i]) {
+        log_distance[i] += std::log(std::fabs(points[i] - points[best_index]));
+      }
+    }
+  }
+
+  return true;
+}
+
 void PrintDataType(const std::string& symbol, std::ostream* stream) {
   std::string data_type("");
   std::size_t data_size(0);

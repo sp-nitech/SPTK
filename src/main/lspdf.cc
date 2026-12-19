@@ -40,6 +40,9 @@ const int kDefaultNumFilterOrder(25);
 const int kDefaultFramePeriod(100);
 const int kDefaultInterpolationPeriod(1);
 const LocalGainType kDefaultGainType(kLinear);
+const sptk::LineSpectralPairsDigitalFilter::SectionOrderingType
+    kDefaultSectionOrderingType(
+        sptk::LineSpectralPairsDigitalFilter::kAscending);
 
 void PrintUsage(std::ostream* stream) {
   // clang-format off
@@ -56,6 +59,9 @@ void PrintUsage(std::ostream* stream) {
   *stream << "                 0 (linear gain)" << std::endl;
   *stream << "                 1 (log gain)" << std::endl;
   *stream << "                 2 (unity gain)" << std::endl;
+  *stream << "       -w w  : section ordering             (   int)[" << std::setw(5) << std::right << kDefaultSectionOrderingType << "][ 0 <= w <= 1   ]" << std::endl;  // NOLINT
+  *stream << "                 0 (ascending)" << std::endl;
+  *stream << "                 1 (Leja)" << std::endl;
   *stream << "       -h    : print this message" << std::endl;
   *stream << "  wfile:" << std::endl;
   *stream << "       line spectral paris coefficients     (double)" << std::endl;  // NOLINT
@@ -65,7 +71,7 @@ void PrintUsage(std::ostream* stream) {
   *stream << "       filter output                        (double)" << std::endl;  // NOLINT
   *stream << "  notice:" << std::endl;
   *stream << "       if i = 0, don't interpolate filter coefficients" << std::endl;  // NOLINT
-  *stream << "       if m is large, filter output may be unstable" << std::endl;
+  *stream << "       if m is large and w = 0, filter output may be unstable" << std::endl;  // NOLINT
   *stream << std::endl;
   *stream << " SPTK: version " << sptk::kVersion << std::endl;
   *stream << std::endl;
@@ -88,6 +94,10 @@ void PrintUsage(std::ostream* stream) {
  *     \arg @c 0 linear gain
  *     \arg @c 1 log gain
  *     \arg @c 2 unity gain
+ * - @b -w @e int
+ *   - section ordering
+ *     \arg @c 0 ascending
+ *     \arg @c 1 Leja
  * - @b wfile @e str
  *   - double-type LSP coefficients
  * - @b infile @e str
@@ -111,9 +121,11 @@ int main(int argc, char* argv[]) {
   int frame_period(kDefaultFramePeriod);
   int interpolation_period(kDefaultInterpolationPeriod);
   LocalGainType local_gain_type(kDefaultGainType);
+  sptk::LineSpectralPairsDigitalFilter::SectionOrderingType
+      section_ordering_type(kDefaultSectionOrderingType);
 
   for (;;) {
-    const int option_char(getopt_long(argc, argv, "m:p:i:k:h", NULL, NULL));
+    const int option_char(getopt_long(argc, argv, "m:p:i:k:w:h", NULL, NULL));
     if (-1 == option_char) break;
 
     switch (option_char) {
@@ -163,6 +175,24 @@ int main(int argc, char* argv[]) {
           return 1;
         }
         local_gain_type = static_cast<LocalGainType>(tmp);
+        break;
+      }
+      case 'w': {
+        const int min(0);
+        const int max(static_cast<int>(sptk::LineSpectralPairsDigitalFilter::
+                                           kNumSectionOrderingTypes) -
+                      1);
+        int tmp;
+        if (!sptk::ConvertStringToInteger(optarg, &tmp) ||
+            !sptk::IsInRange(tmp, min, max)) {
+          std::ostringstream error_message;
+          error_message << "The argument for the -w option must be an integer "
+                        << "in the range of " << min << " to " << max;
+          sptk::PrintErrorMessage("lspdf", error_message);
+          return 1;
+        }
+        section_ordering_type = static_cast<
+            sptk::LineSpectralPairsDigitalFilter::SectionOrderingType>(tmp);
         break;
       }
       case 'h': {
@@ -267,7 +297,8 @@ int main(int argc, char* argv[]) {
     return 1;
   }
 
-  sptk::LineSpectralPairsDigitalFilter filter(num_filter_order);
+  sptk::LineSpectralPairsDigitalFilter filter(num_filter_order,
+                                              section_ordering_type);
   sptk::LineSpectralPairsDigitalFilter::Buffer buffer;
   if (!filter.IsValid()) {
     std::ostringstream error_message;
