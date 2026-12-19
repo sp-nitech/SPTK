@@ -64,7 +64,7 @@ void PrintUsage(std::ostream* stream) {
   *stream << "                 1 (Leja)" << std::endl;
   *stream << "       -h    : print this message" << std::endl;
   *stream << "  wfile:" << std::endl;
-  *stream << "       line spectral paris coefficients     (double)" << std::endl;  // NOLINT
+  *stream << "       line spectral pairs coefficients     (double)" << std::endl;  // NOLINT
   *stream << "  infile:" << std::endl;
   *stream << "       filter input                         (double)[stdin]" << std::endl;  // NOLINT
   *stream << "  stdout:" << std::endl;

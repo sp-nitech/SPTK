@@ -139,6 +139,20 @@ class LineSpectralPairsDigitalFilter {
            double* input_and_output,
            LineSpectralPairsDigitalFilter::Buffer* buffer) const;
 
+  /**
+   * Compute the processing order of the second-order sections.
+   *
+   * @param[in] num_filter_order Order of filter coefficients, @f$M@f$.
+   * @param[in] section_ordering_type Ordering of second-order sections.
+   * @param[out] section_order Indices of the filter coefficients used for the
+   *             second-order sections. The even and odd slots are used for
+   *             @f$Q(z)@f$ and @f$P(z)@f$, respectively.
+   * @return True on success, false on failure.
+   */
+  static bool ComputeSectionOrder(int num_filter_order,
+                                  SectionOrderingType section_ordering_type,
+                                  std::vector<int>* section_order);
+
  private:
   const int num_filter_order_;
   const SectionOrderingType section_ordering_type_;

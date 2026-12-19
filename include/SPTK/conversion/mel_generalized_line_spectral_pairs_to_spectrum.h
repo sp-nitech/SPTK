@@ -26,7 +26,7 @@ namespace sptk {
 /**
  * Convert mel-LSP to spectrum.
  *
- * The input is the @f$M@f$-th order line spectral paris:
+ * The input is the @f$M@f$-th order line spectral pairs:
  * @f[
  *   \begin{array}{cccc}
  *     K, & \omega(1), & \ldots, & \omega(M),
