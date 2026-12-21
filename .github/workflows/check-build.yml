@@ -31,7 +31,7 @@ jobs:
         run: make debug
 
       - name: Format
-        run: make format
+        run: make format PINACT_OPTS="--fix=false --no-api"
 
       - name: Test
         run: make test
