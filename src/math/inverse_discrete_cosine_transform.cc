@@ -16,11 +16,10 @@
 
 #include "SPTK/math/inverse_discrete_cosine_transform.h"
 
-#include <algorithm>   // std::copy, std::reverse, std::transform
-#include <cmath>       // std::cos, std::sin, std::sqrt
-#include <cstddef>     // std::size_t
-#include <functional>  // std::negate
-#include <vector>      // std::vector
+#include <algorithm>  // std::copy
+#include <cmath>      // std::cos, std::sin, std::sqrt
+#include <cstddef>    // std::size_t
+#include <vector>     // std::vector
 
 namespace sptk {
 
@@ -68,48 +67,58 @@ bool InverseDiscreteCosineTransform::Run(
     buffer->fourier_transform_imag_part_.resize(dft_length);
   }
 
-  // Prepare real part input.
-  std::copy(real_part_input.begin(), real_part_input.end(),
-            buffer->fourier_transform_real_part_.begin());
-  std::transform(real_part_input.begin() + 1, real_part_input.end(),
-                 buffer->fourier_transform_real_part_.begin() + dct_length_ + 1,
-                 std::negate<double>());
-  std::reverse(buffer->fourier_transform_real_part_.begin() + dct_length_ + 1,
-               buffer->fourier_transform_real_part_.end());
-  buffer->fourier_transform_real_part_[dct_length_] = 0.0;
-
-  // Prepare imaginary part input.
-  std::copy(imag_part_input.begin(), imag_part_input.end(),
-            buffer->fourier_transform_imag_part_.begin());
-  std::transform(imag_part_input.begin() + 1, imag_part_input.end(),
-                 buffer->fourier_transform_imag_part_.begin() + dct_length_ + 1,
-                 std::negate<double>());
-  std::reverse(buffer->fourier_transform_imag_part_.begin() + dct_length_ + 1,
-               buffer->fourier_transform_imag_part_.end());
-  buffer->fourier_transform_imag_part_[dct_length_] = 0.0;
-
-  const double* cosine_table(&(cosine_table_[0]));
-  const double* sine_table(&(sine_table_[0]));
-  double* fourier_transform_real_part(&buffer->fourier_transform_real_part_[0]);
-  double* fourier_transform_imag_part(&buffer->fourier_transform_imag_part_[0]);
-
-  for (int i(0); i < dft_length; ++i) {
-    const double temp_real_part(fourier_transform_real_part[i]);
-    const double temp_imag_part(fourier_transform_imag_part[i]);
-    fourier_transform_real_part[i] =
-        temp_real_part * cosine_table[i] - temp_imag_part * sine_table[i];
-    fourier_transform_imag_part[i] =
-        temp_real_part * sine_table[i] + temp_imag_part * cosine_table[i];
+  if (real_part_output->size() != static_cast<std::size_t>(dct_length_)) {
+    real_part_output->resize(dct_length_);
+  }
+  if (imag_part_output->size() != static_cast<std::size_t>(dct_length_)) {
+    imag_part_output->resize(dct_length_);
   }
 
-  if (!fourier_transform_.Run(buffer->fourier_transform_real_part_,
-                              buffer->fourier_transform_imag_part_,
-                              real_part_output, imag_part_output)) {
+  const double* in_real(real_part_input.data());
+  const double* in_imag(imag_part_input.data());
+  const double* cosine_table(cosine_table_.data());
+  const double* sine_table(sine_table_.data());
+  double* fourier_transform_real_part(
+      buffer->fourier_transform_real_part_.data());
+  double* fourier_transform_imag_part(
+      buffer->fourier_transform_imag_part_.data());
+
+  // Fused copy + pre-twiddle for [0, dct_length_).
+  for (int i(0); i < dct_length_; ++i) {
+    const double tr(in_real[i]);
+    const double ti(in_imag[i]);
+    const double c(cosine_table[i]);
+    const double s(sine_table[i]);
+    fourier_transform_real_part[i] = tr * c - ti * s;
+    fourier_transform_imag_part[i] = tr * s + ti * c;
+  }
+  fourier_transform_real_part[dct_length_] =
+      0.0 * cosine_table[dct_length_] - 0.0 * sine_table[dct_length_];
+  fourier_transform_imag_part[dct_length_] =
+      0.0 * sine_table[dct_length_] + 0.0 * cosine_table[dct_length_];
+
+  // Fused negate-mirror + pre-twiddle for (dct_length_, dft_length).
+  for (int i(1); i < dct_length_; ++i) {
+    const int dst(dft_length - i);
+    const double tr(-in_real[i]);
+    const double ti(-in_imag[i]);
+    const double c(cosine_table[dst]);
+    const double s(sine_table[dst]);
+    fourier_transform_real_part[dst] = tr * c - ti * s;
+    fourier_transform_imag_part[dst] = tr * s + ti * c;
+  }
+
+  if (!fourier_transform_.Run(&buffer->fourier_transform_real_part_,
+                              &buffer->fourier_transform_imag_part_)) {
     return false;
   }
 
-  real_part_output->resize(dct_length_);
-  imag_part_output->resize(dct_length_);
+  std::copy(buffer->fourier_transform_real_part_.begin(),
+            buffer->fourier_transform_real_part_.begin() + dct_length_,
+            real_part_output->begin());
+  std::copy(buffer->fourier_transform_imag_part_.begin(),
+            buffer->fourier_transform_imag_part_.begin() + dct_length_,
+            imag_part_output->begin());
 
   return true;
 }

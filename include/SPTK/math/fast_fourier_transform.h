@@ -106,7 +106,10 @@ class FastFourierTransform {
 
   bool is_valid_;
 
-  std::vector<double> sine_table_;
+  std::vector<double> stage_cos_;
+  std::vector<double> stage_sin_;
+  std::vector<int> bit_reversal_a_;
+  std::vector<int> bit_reversal_b_;
 
   DISALLOW_COPY_AND_ASSIGN(FastFourierTransform);
 };
