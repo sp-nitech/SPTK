@@ -45,16 +45,63 @@ bool WaveformToAutocorrelation::Run(
     autocorrelation->resize(num_order_ + 1);
   }
 
-  const double* x(&(waveform[0]));
-  double* r(&((*autocorrelation)[0]));
+  const double* x(waveform.data());
+  double* r(autocorrelation->data());
 
-  // Calculate autocorrelation.
-  for (int m(0); m <= num_order_; ++m) {
+  // Calculate autocorrelation using 16-lag and 4-lag outer-loop blocking to
+  // enable SIMD across lags while preserving exact ascending summation order.
+  const int num_lags(num_order_ + 1);
+  int m(0);
+
+  while (m + 16 <= num_lags) {
+    const int common(frame_length_ - (m + 15));
+    double sums[16] = {0.0};
+    for (int l(0); l < common; ++l) {
+      const double xl(x[l]);
+      const double* xl_m(x + l + m);
+      for (int j(0); j < 16; ++j) {
+        sums[j] += xl * xl_m[j];
+      }
+    }
+    for (int j(0); j < 16; ++j) {
+      const int lag(m + j);
+      double acc(sums[j]);
+      for (int l(common); l < frame_length_ - lag; ++l) {
+        acc += x[l] * x[l + lag];
+      }
+      r[lag] = acc;
+    }
+    m += 16;
+  }
+
+  while (m + 4 <= num_lags) {
+    const int common(frame_length_ - (m + 3));
+    double sums[4] = {0.0};
+    for (int l(0); l < common; ++l) {
+      const double xl(x[l]);
+      const double* xl_m(x + l + m);
+      for (int j(0); j < 4; ++j) {
+        sums[j] += xl * xl_m[j];
+      }
+    }
+    for (int j(0); j < 4; ++j) {
+      const int lag(m + j);
+      double acc(sums[j]);
+      for (int l(common); l < frame_length_ - lag; ++l) {
+        acc += x[l] * x[l + lag];
+      }
+      r[lag] = acc;
+    }
+    m += 4;
+  }
+
+  while (m < num_lags) {
     double sum(0.0);
     for (int l(0); l < frame_length_ - m; ++l) {
       sum += x[l] * x[l + m];
     }
     r[m] = sum;
+    ++m;
   }
 
   return true;
