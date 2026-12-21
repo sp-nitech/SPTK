@@ -493,6 +493,9 @@ bool ComputeLejaOrdering(const std::vector<double>& points,
         best_score = score;
       }
     }
+    if (best_index < 0) {
+      return false;
+    }
     is_chosen[best_index] = true;
     (*ordering)[n] = best_index;
     for (int i(0); i < num_points; ++i) {
