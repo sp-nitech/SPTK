@@ -22,7 +22,8 @@ DOCDIR     := doc
 INCLUDEDIR := include
 LIBDIR     := lib
 
-JOBS       := 4
+JOBS        := 4
+PINACT_OPTS := -u --min-age 14
 
 
 all: release
@@ -148,7 +149,7 @@ format-misc:
 		echo ""; \
 		exit 1; \
 	fi
-	./tools/pinact/pinact run -u --min-age 14 .github/workflows/*.yml
+	./tools/pinact/pinact run $(PINACT_OPTS) .github/workflows/*.yml
 
 test:
 	@if [ ! -x ./tools/bats/bin/bats ]; then \

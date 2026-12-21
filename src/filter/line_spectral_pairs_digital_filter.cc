@@ -16,7 +16,7 @@
 
 #include "SPTK/filter/line_spectral_pairs_digital_filter.h"
 
-#include <algorithm>  // std::fill, std::transform
+#include <algorithm>  // std::fill
 #include <cmath>      // std::cos
 #include <cstddef>    // std::size_t
 #include <vector>     // std::vector
@@ -24,9 +24,13 @@
 namespace sptk {
 
 LineSpectralPairsDigitalFilter::LineSpectralPairsDigitalFilter(
-    int num_filter_order)
-    : num_filter_order_(num_filter_order), is_valid_(true) {
-  if (num_filter_order_ < 0) {
+    int num_filter_order, SectionOrderingType section_ordering_type)
+    : num_filter_order_(num_filter_order),
+      section_ordering_type_(section_ordering_type),
+      is_valid_(true) {
+  if (num_filter_order_ < 0 ||
+      !ComputeSectionOrder(num_filter_order_, section_ordering_type_,
+                           &section_order_)) {
     is_valid_ = false;
     return;
   }
@@ -63,9 +67,9 @@ bool LineSpectralPairsDigitalFilter::Run(
     return true;
   }
 
-  std::transform(filter_coefficients.begin() + 1, filter_coefficients.end(),
-                 buffer->ab_.begin(),
-                 [](double w) { return -2.0 * std::cos(w); });
+  for (int m(0); m < num_filter_order_; ++m) {
+    buffer->ab_[m] = -2.0 * std::cos(filter_coefficients[section_order_[m]]);
+  }
 
   const double* ab(&(buffer->ab_[0]));
   double* d1(&buffer->d1_[0]);
@@ -111,6 +115,56 @@ bool LineSpectralPairsDigitalFilter::Run(
     LineSpectralPairsDigitalFilter::Buffer* buffer) const {
   if (NULL == input_and_output) return false;
   return Run(filter_coefficients, *input_and_output, input_and_output, buffer);
+}
+
+bool LineSpectralPairsDigitalFilter::ComputeSectionOrder(
+    int num_filter_order, SectionOrderingType section_ordering_type,
+    std::vector<int>* section_order) {
+  if (num_filter_order < 0 || NULL == section_order) {
+    return false;
+  }
+
+  if (section_order->size() != static_cast<std::size_t>(num_filter_order)) {
+    section_order->resize(num_filter_order);
+  }
+
+  // The coefficients at the even (odd) slots are used for the sections of
+  // the polynomial having the roots at the odd (even) LSP frequencies.
+  for (int parity(0); parity < 2; ++parity) {
+    std::vector<int> indices;
+    for (int m(1 + parity); m <= num_filter_order; m += 2) {
+      indices.push_back(m);
+    }
+    const int num_sections(static_cast<int>(indices.size()));
+    std::vector<int> ordering(num_sections);
+    switch (section_ordering_type) {
+      case kAscending: {
+        for (int k(0); k < num_sections; ++k) {
+          ordering[k] = k;
+        }
+        break;
+      }
+      case kLeja: {
+        std::vector<double> nominal_points(num_sections);
+        for (int k(0); k < num_sections; ++k) {
+          nominal_points[k] =
+              std::cos(sptk::kPi * indices[k] / (num_filter_order + 1));
+        }
+        if (!sptk::ComputeLejaOrdering(nominal_points, &ordering)) {
+          return false;
+        }
+        break;
+      }
+      default: {
+        return false;
+      }
+    }
+    for (int k(0); k < num_sections; ++k) {
+      (*section_order)[2 * k + parity] = indices[ordering[k]];
+    }
+  }
+
+  return true;
 }
 
 }  // namespace sptk

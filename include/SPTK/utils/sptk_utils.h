@@ -265,6 +265,17 @@ double Warp(double omega, double alpha);
 double Warp(double omega, double alpha, double theta);
 
 /**
+ * Compute the Leja ordering of points, i.e., each point is chosen to maximize
+ * the product of the distances from the points already chosen.
+ *
+ * @param[in] points Points on the real line.
+ * @param[out] ordering Indices of the points in the Leja ordering.
+ * @return True on success, false on failure.
+ */
+bool ComputeLejaOrdering(const std::vector<double>& points,
+                         std::vector<int>* ordering);
+
+/**
  * @param[in] symbol A character represents data type.
  * @param[out] stream Stream to be written readable data type.
  */

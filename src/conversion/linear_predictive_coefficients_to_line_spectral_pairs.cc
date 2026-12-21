@@ -16,9 +16,10 @@
 
 #include "SPTK/conversion/linear_predictive_coefficients_to_line_spectral_pairs.h"
 
-#include <cmath>    // std::acos, std::ceil, std::fabs, std::floor
-#include <cstddef>  // std::size_t
-#include <vector>   // std::vector
+#include <algorithm>  // std::min
+#include <cmath>      // std::acos, std::ceil, std::cos, std::fabs, std::floor
+#include <cstddef>    // std::size_t
+#include <vector>     // std::vector
 
 namespace {
 
@@ -122,11 +123,14 @@ bool LinearPredictiveCoefficientsToLineSpectralPairs::Run(
   double y_prev(CalculateChebyshevPolynomial(*c, x_prev));
   double* w(&((*line_spectral_pairs)[0]));
 
-  // Search roots of polynomials.
-  const double delta(1.0 / num_split_);
-  const double x_max(1.0 - delta);
-  const double x_min(-1.0 - delta);
-  for (double x(x_max); x_min < x; x -= delta) {
+  // Search roots of polynomials. The search grid is uniform in frequency rather
+  // than in x = cos(omega), so that close roots near omega = 0 and pi can be
+  // separated.
+  const double delta(0.5 * sptk::kPi / num_split_);
+  double omega(0.0);
+  while (omega < sptk::kPi) {
+    omega = std::min(omega + delta, sptk::kPi);
+    double x(std::cos(omega));
     double y(CalculateChebyshevPolynomial(*c, x));
 
     if (y * y_prev <= 0.0) {
@@ -154,7 +158,8 @@ bool LinearPredictiveCoefficientsToLineSpectralPairs::Run(
 
       const double x_interpolated((y_lower * x_upper - y_upper * x_lower) /
                                   (y_lower - y_upper));
-      w[++order] = std::acos(x_interpolated) / sptk::kTwoPi;
+      omega = std::acos(x_interpolated);
+      w[++order] = omega / sptk::kTwoPi;
       if (num_order_ == order) return true;
 
       // Update variables.

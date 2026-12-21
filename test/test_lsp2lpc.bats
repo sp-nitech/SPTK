@@ -60,6 +60,19 @@ teardown() {
     [ "$status" -eq 0 ]
 }
 
+@test "lsp2lpc: high order" {
+    # The LSP of A(z) = 1 is w(m) = pi * m / (M + 1).
+    for m in 80 81; do
+        $sptk3/step -l 1 > $tmp/1
+        $sptk4/ramp -l $m -s 1 | $sptk4/sopr -m pi -d $((m + 1)) >> $tmp/1
+        $sptk3/step -l 1 > $tmp/2
+        $sptk3/step -l $m -v 0 >> $tmp/2
+        $sptk4/lsp2lpc -m $m $tmp/1 > $tmp/3
+        run $sptk4/aeq $tmp/2 $tmp/3
+        [ "$status" -eq 0 ]
+    done
+}
+
 @test "lsp2lpc: valgrind" {
     $sptk3/nrand -l 800 | $sptk3/lpc -l 400 -m 12 |
         $sptk3/lpc2lsp -m 12 -n 256 > $tmp/1

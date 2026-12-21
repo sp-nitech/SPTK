@@ -21,6 +21,35 @@
 #include <cstddef>    // std::size_t
 #include <vector>     // std::vector
 
+namespace {
+
+// Get the indices of the LSP coefficients, m = first_index, first_index + 2,
+// ..., in the Leja ordering of the nominal frequencies.
+bool ComputeLejaOrderedIndices(int num_order, int first_index,
+                               std::vector<int>* indices) {
+  std::vector<int> candidates;
+  std::vector<double> nominal_points;
+  for (int m(first_index); m <= num_order; m += 2) {
+    candidates.push_back(m);
+    nominal_points.push_back(std::cos(sptk::kPi * m / (num_order + 1)));
+  }
+
+  std::vector<int> ordering;
+  if (!sptk::ComputeLejaOrdering(nominal_points, &ordering)) {
+    return false;
+  }
+
+  const int num_candidates(static_cast<int>(candidates.size()));
+  indices->resize(num_candidates);
+  for (int k(0); k < num_candidates; ++k) {
+    (*indices)[k] = candidates[ordering[k]];
+  }
+
+  return true;
+}
+
+}  // namespace
+
 namespace sptk {
 
 LineSpectralPairsToLinearPredictiveCoefficients::
@@ -32,6 +61,14 @@ LineSpectralPairsToLinearPredictiveCoefficients::
           static_cast<int>(std::floor(num_order_ * 0.5))),
       is_valid_(true) {
   if (num_order_ < 0) {
+    is_valid_ = false;
+    return;
+  }
+
+  if (!ComputeLejaOrderedIndices(num_order_, 1,
+                                 &symmetric_polynomial_indices_) ||
+      !ComputeLejaOrderedIndices(num_order_, 2,
+                                 &asymmetric_polynomial_indices_)) {
     is_valid_ = false;
     return;
   }
@@ -105,11 +142,11 @@ bool LineSpectralPairsToLinearPredictiveCoefficients::Run(
   double c2(0.0);
 
   // Calculate line spectral pairs digital filter parameters.
-  for (int i(0), j(2); i < num_asymmetric_polynomial_order_; ++i, j += 2) {
-    p[i] = -2.0 * std::cos(w[j]);
+  for (int i(0); i < num_asymmetric_polynomial_order_; ++i) {
+    p[i] = -2.0 * std::cos(w[asymmetric_polynomial_indices_[i]]);
   }
-  for (int i(0), j(1); i < num_symmetric_polynomial_order_; ++i, j += 2) {
-    q[i] = -2.0 * std::cos(w[j]);
+  for (int i(0); i < num_symmetric_polynomial_order_; ++i) {
+    q[i] = -2.0 * std::cos(w[symmetric_polynomial_indices_[i]]);
   }
 
   std::fill_n(a1, num_asymmetric_polynomial_order_, 0.0);
