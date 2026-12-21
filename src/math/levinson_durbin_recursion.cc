@@ -48,15 +48,11 @@ bool LevinsonDurbinRecursion::Run(
       static_cast<std::size_t>(length)) {
     linear_predictive_coefficients->resize(length);
   }
-  if (buffer->c_.size() != static_cast<std::size_t>(length)) {
-    buffer->c_.resize(length);
-  }
 
   *is_stable = true;
 
-  const double* r(&(autocorrelation[0]));
-  double* a(&((*linear_predictive_coefficients)[0]));
-  double* c(&buffer->c_[0]);
+  const double* r(autocorrelation.data());
+  double* a(linear_predictive_coefficients->data());
 
   // Set initial condition.
   a[0] = 0.0;
@@ -65,11 +61,11 @@ bool LevinsonDurbinRecursion::Run(
     return false;
   }
 
-  // Perform Durbin's iterative algorithm.
+  // Perform Durbin's iterative algorithm in-place using symmetric pair updates.
   for (int i(1); i < length; ++i) {
     double k(-r[i]);
     for (int j(1); j < i; ++j) {
-      k -= c[j] * r[i - j];
+      k -= a[j] * r[i - j];
     }
     k /= e;
 
@@ -77,18 +73,23 @@ bool LevinsonDurbinRecursion::Run(
       *is_stable = false;
     }
 
-    for (int j(1); j < i; ++j) {
-      a[j] = c[j] + k * c[i - j];
+    const int pair_limit((i + 1) / 2);
+    for (int j(1); j < pair_limit; ++j) {
+      const double aj(a[j]);
+      const double aij(a[i - j]);
+      a[j] = aj + k * aij;
+      a[i - j] = aij + k * aj;
+    }
+    if (0 == (i % 2)) {
+      const int mid(i / 2);
+      const double am(a[mid]);
+      a[mid] = am + k * am;
     }
     a[i] = k;
 
     e *= 1.0 - k * k;
     if (0.0 == e || std::isnan(e)) {
       return false;
-    }
-
-    for (int j(0); j <= i; ++j) {
-      c[j] = a[j];
     }
   }
 
@@ -101,9 +102,9 @@ bool LevinsonDurbinRecursion::Run(
 bool LevinsonDurbinRecursion::Run(
     std::vector<double>* input_and_output, bool* is_stable,
     LevinsonDurbinRecursion::Buffer* buffer) const {
-  if (NULL == input_and_output) return false;
-  std::vector<double> input(*input_and_output);
-  return Run(input, input_and_output, is_stable, buffer);
+  if (NULL == input_and_output || NULL == buffer) return false;
+  buffer->c_.assign(input_and_output->begin(), input_and_output->end());
+  return Run(buffer->c_, input_and_output, is_stable, buffer);
 }
 
 }  // namespace sptk
