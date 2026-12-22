@@ -3,7 +3,7 @@
 /**
  * @file r8bbase.h
  *
- * @version 7.1
+ * @version 7.7
  *
  * @brief The "base" header file with basic classes and functions.
  *
@@ -33,7 +33,7 @@
  *
  * The MIT License (MIT)
  * 
- * r8brain-free-src Copyright (c) 2013-2025 Aleksey Vaneev
+ * r8brain-free-src Copyright (c) 2013-2026 Aleksey Vaneev
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a
  * copy of this software and associated documentation files (the "Software"),
@@ -61,7 +61,7 @@
 #ifndef R8BBASE_INCLUDED
 #define R8BBASE_INCLUDED
 
-#define R8B_VERSION "7.1" ///< Macro defines r8brain-free-src version string.
+#define R8B_VERSION "7.7" ///< Macro defines r8brain-free-src version string.
 
 /**
  * @def R8B_CONST
@@ -75,11 +75,13 @@
  * versions.
  */
 
+#include <cstring>
+#include <cmath>
+#include <new>
+
 #if __cplusplus >= 201103L
 
 	#include <cstdint>
-	#include <cstring>
-	#include <cmath>
 	#include <mutex>
 
 	#define R8B_CONST constexpr
@@ -87,9 +89,7 @@
 
 #else // __cplusplus >= 201103L
 
-	#include <stdint.h>
-	#include <string.h>
-	#include <math.h>
+	#include <stdint.h> // A C99 fallback, as C++98 has no cstdint header.
 
 	#if defined( _WIN32 )
 		#include <Windows.h>
@@ -134,6 +134,19 @@
 #endif // SSE2
 
 /**
+ * @def R8B_ARCH64
+ * @brief Macro that denotes the availability of 64-bit instructions.
+ */
+
+#if defined( __LP64__ ) || defined( _LP64 ) || \
+	defined( __x86_64__ ) || defined( __aarch64__ ) || \
+	defined( _M_AMD64 ) || defined( _M_ARM64 )
+
+	#define R8B_ARCH64
+
+#endif // 64-bit availability check
+
+/**
  * @def R8B_EXITDTOR
  * @brief Macro that defines the attribute specifying that the exit-time
  * destructor should be called for a static variable (suppresses a compiler
@@ -158,20 +171,25 @@
 
 namespace r8b {
 
+using std :: memcpy;
+using std :: memset;
+using std :: floor;
+using std :: ceil;
+using std :: fabs;
+using std :: sqrt;
+using std :: log;
+using std :: exp;
+using std :: pow;
+using std :: sin;
+using std :: cos;
+using std :: size_t;
+
 #if __cplusplus >= 201103L
 
-	using std :: memcpy;
-	using std :: memset;
-	using std :: floor;
-	using std :: ceil;
-	using std :: exp;
-	using std :: log;
-	using std :: fabs;
-	using std :: sqrt;
-	using std :: sin;
-	using std :: cos;
-	using std :: atan2;
-	using std :: size_t;
+	#if defined( R8B_ARCH64 )
+		using std :: int64_t;
+	#endif // defined( R8B_ARCH64 )
+
 	using std :: uintptr_t;
 
 #endif // __cplusplus >= 201103L
@@ -182,8 +200,8 @@ R8B_CONST double R8B_3PI = 9.42477796076937972; ///< Equals `3*pi`.
 R8B_CONST double R8B_PId2 = 1.57079632679489662; ///< Equals `0.5*pi`.
 
 /**
- * @brief Macro that defines empty copy-constructor and copy operator with
- * the "private:" prefix.
+ * @def R8BNOCTOR( ClassName )
+ * @brief Macro that defines empty copy-constructor and copy operator.
  *
  * This macro should be used in classes that cannot be copied in a standard
  * C++ way. It is also assumed that objects of such classes are
@@ -195,10 +213,21 @@ R8B_CONST double R8B_PId2 = 1.57079632679489662; ///< Equals `0.5*pi`.
  * @param ClassName The name of the class which uses this macro.
  */
 
-#define R8BNOCTOR( ClassName ) \
-	private: \
-		ClassName( const ClassName& ) { } \
-		ClassName& operator = ( const ClassName& ) { return( *this ); }
+#if __cplusplus >= 201103L
+
+	#define R8BNOCTOR( ClassName ) \
+		public: \
+			ClassName( const ClassName& ) = delete; \
+			ClassName& operator = ( const ClassName& ) = delete;
+
+#else // __cplusplus >= 201103L
+
+	#define R8BNOCTOR( ClassName ) \
+		private: \
+			ClassName( const ClassName& ) { } \
+			ClassName& operator = ( const ClassName& ) { return( *this ); }
+
+#endif // __cplusplus >= 201103L
 
 /**
  * @brief The default base class for objects created on heap.
@@ -253,9 +282,25 @@ public:
  */
 
 template< typename T >
-inline T* alignptr( T* const ptr, const uintptr_t align )
+inline T* align_ptr( T* const ptr, const uintptr_t align )
 {
 	return( (T*) (( (uintptr_t) ptr + align - 1 ) & ~( align - 1 )));
+}
+
+/**
+ * @brief Performs placement `new` to turn a block of unoccupied memory into
+ * a "constructed" array of elements of type `T`.
+ *
+ * @param ptr Pointer for placement of elements.
+ * @param c The number of elements to "construct".
+ * @tparam T Required element type.
+ * @return The pointer to a formally-constructed array of elements.
+ */
+
+template< typename T >
+inline T* construct_ptr( void* const ptr, const size_t c )
+{
+	return( :: new( ptr ) T[ c ]);
 }
 
 /**
@@ -277,7 +322,7 @@ inline T* alignptr( T* const ptr, const uintptr_t align )
  */
 
 template< typename T >
-class CFixedBuffer : public R8B_MEMALLOCCLASS
+class CFixedBuffer : protected R8B_MEMALLOCCLASS
 {
 	R8BNOCTOR( CFixedBuffer )
 
@@ -297,10 +342,11 @@ public:
 
 	CFixedBuffer( const int Capacity )
 	{
-		R8BASSERT( Capacity > 0 || Capacity == 0 );
+		R8BASSERT( Capacity >= 0 );
 
 		Data0 = allocmem( (size_t) Capacity * sizeof( T ) + Alignment );
-		Data = (T*) alignptr( Data0, Alignment );
+		Data = construct_ptr< T >( align_ptr( Data0, Alignment ),
+			(size_t) Capacity );
 
 		R8BASSERT( Data0 != R8B_NULL || Capacity == 0 );
 	}
@@ -319,11 +365,12 @@ public:
 
 	void alloc( const int Capacity )
 	{
-		R8BASSERT( Capacity > 0 || Capacity == 0 );
+		R8BASSERT( Capacity >= 0 );
 
 		freemem( Data0 );
 		Data0 = allocmem( (size_t) Capacity * sizeof( T ) + Alignment );
-		Data = (T*) alignptr( Data0, Alignment );
+		Data = construct_ptr< T >( align_ptr( Data0, Alignment ),
+			(size_t) Capacity );
 
 		R8BASSERT( Data0 != R8B_NULL || Capacity == 0 );
 	}
@@ -345,7 +392,9 @@ public:
 		void* const NewData0 = allocmem( (size_t) NewCapacity * sizeof( T ) +
 			Alignment );
 
-		T* const NewData = (T*) alignptr( NewData0, Alignment );
+		T* const NewData = construct_ptr< T >( align_ptr( NewData0,
+			Alignment ), (size_t) NewCapacity );
+
 		const size_t CopySize = ( PrevCapacity > NewCapacity ?
 			(size_t) NewCapacity : (size_t) PrevCapacity ) * sizeof( T );
 
@@ -359,6 +408,21 @@ public:
 		Data = NewData;
 
 		R8BASSERT( Data0 != R8B_NULL || NewCapacity == 0 );
+	}
+
+	/**
+	 * @brief Moves buffer from another object to *this* object.
+	 *
+	 * @param s Source buffer.
+	 */
+
+	void moveFrom( CFixedBuffer& s )
+	{
+		freemem( Data0 );
+		Data0 = s.Data0;
+		Data = s.Data;
+		s.Data0 = R8B_NULL;
+		s.Data = R8B_NULL;
 	}
 
 	/**
@@ -489,6 +553,132 @@ public:
 
 private:
 	T* Object; ///< Pointer to keeped object.
+};
+
+/**
+ * @brief Reference "keeper" class with automatic unref() call.
+ *
+ * An auxiliary class that can be used for keeping a reference to object that
+ * should be unreferenced when the "keeper" is deleted.
+ *
+ * @tparam T Type of the referenced object, must have the unref() function.
+ */
+
+template< typename T >
+class CRefKeeper
+{
+	R8BNOCTOR( CRefKeeper )
+
+public:
+	CRefKeeper()
+		: Object( R8B_NULL )
+	{
+	}
+
+	/**
+	 * @brief Constructor assigns a pointer to object to *this* keeper.
+	 *
+	 * @param aObject Pointer to object to keep, can be `nullptr`.
+	 * @tparam T2 Object's pointer type.
+	 */
+
+	template< typename T2 >
+	CRefKeeper( T2 const aObject )
+		: Object( aObject )
+	{
+	}
+
+	~CRefKeeper()
+	{
+		if( Object != R8B_NULL )
+		{
+			Object -> unref();
+		}
+	}
+
+	/**
+	 * @brief Assigns a pointer to object to *this* keeper. A previously
+	 * keeped pointer will be reset and object unreferenced.
+	 *
+	 * @param aObject Pointer to object to keep; it can be `nullptr`.
+	 * @tparam T2 Object's pointer type.
+	 */
+
+	template< typename T2 >
+	void operator = ( T2 const aObject )
+	{
+		reset();
+		Object = aObject;
+	}
+
+	/**
+	 * @brief Returns pointer to keeped object, or `nullptr`, if no object is
+	 * being kept.
+	 */
+
+	T* operator -> () const
+	{
+		return( Object );
+	}
+
+	/**
+	 * @brief Returns pointer to keeped object, or `nullptr`, if no object is
+	 * kept.
+	 */
+
+	operator T* () const
+	{
+		return( Object );
+	}
+
+	/**
+	 * @brief Resets the keeped pointer and unreferences the keeped object.
+	 */
+
+	void reset()
+	{
+		if( Object != R8B_NULL )
+		{
+			T* const RefObj = Object;
+			Object = R8B_NULL;
+			RefObj -> unref();
+		}
+	}
+
+private:
+	T* Object; ///< Pointer to keeped object.
+};
+
+/**
+ * @brief Class for items of a singly-linked list.
+ *
+ * Implements automatic deletion of linked objects.
+ *
+ * @tparam T Name of the list item class.
+ */
+
+template< class T >
+class CSinglyLinkedListItem
+{
+public:
+	T* Next; ///< Next object of type `T` in a singly-linked list.
+
+protected:
+	CSinglyLinkedListItem()
+		: Next( R8B_NULL )
+	{
+	}
+
+	~CSinglyLinkedListItem()
+	{
+		while( Next != R8B_NULL )
+		{
+			T* const nn = Next -> Next;
+			Next -> Next = R8B_NULL;
+			delete Next;
+			Next = nn;
+		}
+	}
 };
 
 #if __cplusplus >= 201103L
@@ -1142,6 +1332,199 @@ inline double sqr( const double x )
 	return( x * x );
 }
 
+#if defined( R8B_ARCH64 )
+
+/**
+ * @brief Table of mantissa bits of 2^(j/32), for exp_fast() and log_fast()
+ * functions.
+ */
+
+R8B_CONST int64_t LOGEXP_TAB32[ 32 + 1 ] = { // Mantissa bits of 2^(j/32).
+	0x0000000000000, 0x059B0D3158574, 0x0B5586CF9890F, 0x11301D0125B51,
+	0x172B83C7D517B, 0x1D4873168B9AA, 0x2387A6E756238, 0x29E9DF51FDEE1,
+	0x306FE0A31B715, 0x371A7373AA9CB, 0x3DEA64C123422, 0x44E086061892D,
+	0x4BFDAD5362A27, 0x5342B569D4F82, 0x5AB07DD485429, 0x6247EB03A5585,
+	0x6A09E667F3BCD, 0x71F75E8EC5F74, 0x7A11473EB0187, 0x82589994CCE13,
+	0x8ACE5422AA0DB, 0x93737B0CDC5E5, 0x9C49182A3F090, 0xA5503B23E255D,
+	0xAE89F995AD3AD, 0xB7F76F2FB5E47, 0xC199BDD85529C, 0xCB720DCEF9069,
+	0xD5818DCFBA487, 0xDFC97337B9B5F, 0xEA4AFA2A490DA, 0xF50765B6E4540,
+	0x10000000000000 };
+
+/**
+ * @brief Computes an approximate exp(x) value quickly.
+ *
+ * Peak relative error ~8.824e-14 over the whole range. exp(0) == 1, monotone,
+ * NaN -> NaN (not under -ffast-math), below the normal range -> 0 (no
+ * denormals), overflow -> HUGE_VAL.
+ * P(1)/2^(1/32) - 1 = -8.781864124784988e-14
+ *
+ * @param x Input value.
+ */
+
+inline double exp_fast( const double x )
+{
+	const double LOG2E_32 = 46.166241308446828; // 32*log2(e)
+	const double y = x * LOG2E_32 + 32736.0; // 32*log2(e)*x + 32*1023
+
+	if( !( y >= 32.0 ) )
+		return( y != y ? x : 0.0 );
+	if( y >= 65504.0 )
+		return( HUGE_VAL );
+
+	int64_t n = (int) y;
+	const double f = y - n;
+
+	const int64_t m = LOGEXP_TAB32[ n & 31 ];
+	n = ( n >> 5 ) << 52;
+	n |= m;
+
+	double s;
+	memcpy( &s, &n, sizeof( s ));
+
+	const double p = 1.0 + f * ( 2.1660849389716318e-02
+				+ f * ( 2.3459622527899164e-04
+				+ f * ( 1.6937691434532236e-06
+				+ f * 9.2698881870148910e-09 ) ) );
+
+	return( p * s );
+}
+
+/**
+ * @brief Computes an approximate log(x) value quickly.
+ *
+ * Maximum direct relative log error for `x` != 1 ~ 1.7e-10.
+ * Relative error when reconstructing `x` via `exp(log_fast(x))` ~ 2e-12.
+ * At `x` == 1, direct relative log error is formally undefined.
+ *
+ *   x = 0       -> -Inf
+ *   x < 0       -> NaN
+ *   NaN         -> NaN
+ *   +Inf        -> +Inf
+ *   subnormals  -> handled
+ *
+ * @param x Input value.
+ */
+
+inline double log_fast( double x )
+{
+	int64_t ix;
+	memcpy( &ix, &x, sizeof( ix ));
+
+	if( !( x > 0.0 ) )
+	{
+		if( x != x )
+			return x; // NaN
+
+		int64_t bits;
+
+		if( x == 0.0 )
+		{
+			// -Inf without an out-of-range signed literal.
+			bits = -0x0010000000000000;
+		}
+		else
+		{
+			bits = 0x7ff8000000000000; // NaN
+		}
+
+		double r;
+		memcpy( &r, &bits, sizeof( r ));
+
+		return( r );
+	}
+
+	int e = (int) ( ix >> 52 );
+
+	// Normalize subnormals exactly.
+	if( e == 0 )
+	{
+		x *= 9007199254740992.0; // 2^53
+		memcpy( &ix, &x, sizeof( ix ));
+		e = (int) (( ix >> 52 ) - 1076 );
+	}
+	else
+	{
+		if( e == 0x7ff )
+			return x; // +Inf
+
+		e -= 1023;
+	}
+
+	// Mantissa bits of y = x/2^e.  The constant 2^52 implicit significand
+	// component cancels from both sides of every midpoint comparison.
+	const int64_t sy = ix & 0x000fffffffffffff;
+
+	// For each equal-width significand bucket j, this is the nearest
+	// LOG_TAB32 node at the bucket's center:
+	//
+	//     round(32*log2(1 + (j + 0.5)/32))
+	//
+	// The last value is clamped to 31; index 32 is represented specially
+	// by incrementing the exponent.
+	static const unsigned char LOG_CENTER32[ 32 ] = {
+		 1,  2,  3,  5,  6,  7,  9, 10,
+		11, 12, 13, 14, 15, 16, 17, 18,
+		19, 20, 21, 22, 23, 24, 25, 25,
+		26, 27, 28, 29, 29, 30, 31, 31
+	};
+
+	int k = LOG_CENTER32[ sy >> 47 ]; // Always 1..31.
+	const int64_t sy2 = sy << 1;
+	int64_t km = LOGEXP_TAB32[ k ];
+
+	// Bit pattern is prepared now, but `y` is not materialized yet.
+	int64_t ybits = 0x3ff0000000000000 | sy;
+	const int64_t kl = LOGEXP_TAB32[ k - 1 ];
+
+	if( sy2 < kl + km )
+	{
+		--k;
+		km = kl;
+	}
+	else
+	{
+		const int64_t kr = LOGEXP_TAB32[ k + 1 ];
+
+		if( sy2 >= km + kr )
+		{
+			++k;
+			km = kr;
+
+			// Normalize node 2.
+
+			if( k == 32 )
+			{
+				++e;
+
+				// Decrement the biased exponent: this halves y exactly.
+				ybits ^= 0x10000000000000;
+				km = 0;
+				k = 0;
+			}
+		}
+	}
+
+	// `km` is the final mantissa field: LOG_TAB32[ k ], or zero for 1.0.
+	const int64_t tbits = 0x3ff0000000000000 | km;
+
+	// Materialize `y` and `t` only after all selections are complete.
+	double y, t;
+	memcpy( &y, &ybits, sizeof( y ));
+	memcpy( &t, &tbits, sizeof( t ));
+
+	// Cubic atanh approximation: ln(y/t) = 2*z + 2/3*z^3 + O(z^5).
+	const double z = ( y - t ) / ( y + t );
+	const double z2 = z * z;
+
+	const double correction =
+		z * ( 2.0 + z2 * ( 2.0 / 3.0 ));
+
+	return(( e + k * 0.03125 ) * 0.69314718055994531
+		+ correction );
+}
+
+#endif // defined( R8B_ARCH64 )
+
 /**
  * @brief Power of an absolute value.
  *
@@ -1153,31 +1536,11 @@ inline double sqr( const double x )
 
 inline double pow_a( const double v, const double p )
 {
+#if defined( R8B_ARCH64 )
+	return( exp_fast( p * log_fast( fabs( v ) + 1e-300 )));
+#else // defined( R8B_ARCH64 )
 	return( exp( p * log( fabs( v ) + 1e-300 )));
-}
-
-/**
- * @brief Single-argument Gaussian function of a value.
- *
- * @param v Input value.
- * @return Calculated single-argument Gaussian function of the input value.
- */
-
-inline double gauss( const double v )
-{
-	return( exp( -( v * v )));
-}
-
-/**
- * @brief Hyperbolic sine of a value.
- *
- * @param v Input value.
- * @return Calculated inverse hyperbolic sine of the input value.
- */
-
-inline double asinh( const double v )
-{
-	return( log( v + sqrt( v * v + 1.0 )));
+#endif // defined( R8B_ARCH64 )
 }
 
 /**
@@ -1185,30 +1548,42 @@ inline double asinh( const double v )
  *
  * @param x Input value.
  * @return Calculated zero-th order modified Bessel function of the first kind
- * of the input value. Approximate value. Coefficients by Abramowitz and
- * Stegun.
+ * of the input value. Approximate value.
  */
 
 inline double besselI0( const double x )
 {
 	const double ax = fabs( x );
-	double y;
+	double y, z;
 
 	if( ax < 3.75 )
 	{
-		y = x / 3.75;
-		y *= y;
+		y = x * 2.6666666666666667e-1; // 1/3.75
+		z = y * y; // z = (x/3.75)^2
+		y = z * z; // y = z^2
 
-		return( 1.0 + y * ( 3.5156229 + y * ( 3.0899424 + y * ( 1.2067492 +
-			y * ( 0.2659732 + y * ( 0.360768e-1 + y * 0.45813e-2 ))))));
+		// Estrin: (c0 + c1 z) + y (c2 + c3 z) + y^2 (c4 + c5 z) + y^3 c6
+		return( ( 1.0000000116e+00 + z * 3.5156234257e+00 ) +
+			y * ( ( 3.0899368029e+00 + z * 1.2067640177e+00 ) +
+			y * ( ( 2.6596186713e-01 + z * 3.6073913744e-02 ) +
+			y * 4.5857130152e-03 ) ) );
 	}
 
 	y = 3.75 / ax;
+	z = y * y;
 
-	return( exp( ax ) / sqrt( ax ) * ( 0.39894228 + y * ( 0.1328592e-1 +
-		y * ( 0.225319e-2 + y * ( -0.157565e-2 + y * ( 0.916281e-2 +
-		y * ( -0.2057706e-1 + y * ( 0.2635537e-1 + y * ( -0.1647633e-1 +
-		y * 0.392377e-2 )))))))));
+	// Estrin: (b0 + b1 y) + z (b2 + b3 y) + ... + z^4 b8
+
+#if defined( R8B_ARCH64 )
+	return( exp_fast( ax ) / sqrt( ax ) *
+#else // defined( R8B_ARCH64 )
+	return( exp( ax ) / sqrt( ax ) *
+#endif // defined( R8B_ARCH64 )
+		( ( 3.9894232649e-01 + y * 1.3293145671e-02 ) +
+		z * ( ( 2.1133548948e-03 + y * -5.8935267150e-04 ) +
+		z * ( ( 5.6653456233e-03 + y * -1.3682399954e-02 ) +
+		z * ( ( 1.8689111903e-02 + y * -1.1978264040e-02 ) +
+		z * 2.8410020052e-03 ) ) ) ) );
 }
 
 } // namespace r8b
