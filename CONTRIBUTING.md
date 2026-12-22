@@ -4,6 +4,12 @@ Thank you for your interest in contributing to SPTK.
 
 Any kinds of contributions are welcome.
 
+For performance optimizations or large changes, please open an issue to discuss them before submitting a pull request.
+Please also keep each pull request small and focused on a single topic.
+
+If you use AI tools, please mention it in the pull request, and carefully review and test the changes yourself before submitting.
+You should be able to explain every change in your own words.
+
 ## Development
 
 For the development of SPTK, you may need to install the following programs:
