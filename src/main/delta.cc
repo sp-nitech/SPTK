@@ -109,21 +109,25 @@ void PrintUsage(std::ostream* stream) {
  * @b -r option specifies the width of regression coefficients, @f$L^{(1)}@f$
  * and @f$L^{(2)}@f$. The first and second derivatives are then calculated as
  * follows:
- * @f{eqnarray}{
- *   \Delta^{(1)} x_t &=&
- *     \frac{\displaystyle\sum_{\tau=-L^{(1)}}^{L^{(1)}} \tau \, x_{t+\tau}}
- *          {\displaystyle\sum_{\tau=-L^{(1)}}^{L^{(1)}} \tau^2}, \\
- *   \Delta^{(2)} x_t &=&
- *     \frac{\displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}}
- *           (a_0 \tau^2 - a_1) x_{t+\tau}}
- *          {2 \cdot (a_2 a_0 - a_1^2)},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \Delta^{(1)} x_t &=
+ *       \frac{\displaystyle\sum_{\tau=-L^{(1)}}^{L^{(1)}} \tau \, x_{t+\tau}}
+ *            {\displaystyle\sum_{\tau=-L^{(1)}}^{L^{(1)}} \tau^2}, \\
+ *     \Delta^{(2)} x_t &=
+ *       \frac{\displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}}
+ *             (a_0 \tau^2 - a_1) x_{t+\tau}}
+ *            {2 \cdot (a_2 a_0 - a_1^2)},
+ *   \end{aligned}
+ * @f]
  * where
- * @f{eqnarray}{
- *   a_0 &=& \displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}} 1, \\
- *   a_1 &=& \displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}} \tau^2, \\
- *   a_2 &=& \displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}} \tau^4.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     a_0 &= \displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}} 1, \\
+ *     a_1 &= \displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}} \tau^2, \\
+ *     a_2 &= \displaystyle\sum_{\tau=-L^{(2)}}^{L^{(2)}} \tau^4.
+ *   \end{aligned}
+ * @f]
  *
  * @param[in] argc Number of arguments.
  * @param[in] argv Argument vector.

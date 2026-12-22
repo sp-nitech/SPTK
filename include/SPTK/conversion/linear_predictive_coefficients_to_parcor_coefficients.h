@@ -40,11 +40,13 @@ namespace sptk {
  * @f]
  * where @f$K@f$ is the gain. The conversion is given by the following
  * recursion formula:
- * @f{eqnarray}{
- *   k(i) &=& a^{(i)}(i), \\
- *   a^{(i-1)}(m) &=& \frac{a^{(i)}(m) + a^{(i)}(i) a^{(i)}(i-m)}{1-k^2(i)}, \\
- *   && i = M,\ldots,1
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     k(i) &= a^{(i)}(i), \\
+ *     a^{(i-1)}(m) &= \frac{a^{(i)}(m) + a^{(i)}(i) a^{(i)}(i-m)}{1-k^2(i)}, \\
+ *     & i = M,\ldots,1
+ *   \end{aligned}
+ * @f]
  * with the initial condition @f$a^{(M)}(i)=a(i)@f$ for @f$i = 1,\ldots,M@f$.
  *
  * The input can be the @f$M@f$-th order normalized generalized cepstral

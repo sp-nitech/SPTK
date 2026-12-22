@@ -39,11 +39,13 @@ namespace sptk {
  *   \end{array}
  * @f]
  * The stability of LSP can be written as
- * @f{eqnarray}{
- *                   \omega(1) &\ge& \delta, \\
- *   \omega(m) - \omega(m - 1) &\ge& \delta, \quad (1 < m < M) \\
- *                   \omega(M) &\le& \pi - \delta, \\
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *                     \omega(1) &\ge \delta, \\
+ *     \omega(m) - \omega(m - 1) &\ge \delta, \quad (1 < m < M) \\
+ *                     \omega(M) &\le \pi - \delta, \\
+ *   \end{aligned}
+ * @f]
  * where @f$0 \le \delta \le \pi/(M + 1)@f$.
  */
 class LineSpectralPairsStabilityCheck {

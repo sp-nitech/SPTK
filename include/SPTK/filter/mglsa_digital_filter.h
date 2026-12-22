@@ -28,11 +28,13 @@ namespace sptk {
  * Apply MGLSA digital filter for speech synthesis to signals.
  *
  * The transfer function @f$H(z)@f$ of an MLSA filter is
- * @f{eqnarray}{
- *   H(z) &=& s_\gamma^{-1}
- *            \left( \sum_{m=0}^M b'_\gamma(m) \varPhi_m(z) \right) \\
- *        &\equiv& K \cdot D(z)
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= s_\gamma^{-1}
+ *              \left( \sum_{m=0}^M b'_\gamma(m) \varPhi_m(z) \right) \\
+ *          &\equiv K \cdot D(z)
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   \varPhi_m(z) = \left\{ \begin{array}{ll}
@@ -41,16 +43,21 @@ namespace sptk {
  *   \end{array} \right.
  * @f]
  * and
- * @f{eqnarray}{
- *      K &=& s_\gamma^{-1} \left( b'_\gamma(0) \right), \\
- *   D(z) &=& s_\gamma^{-1} \left(\sum_{m=1}^M b'_\gamma(m) \varPhi_m(z)\right).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *        K &= s_\gamma^{-1} \left( b'_\gamma(0) \right), \\
+ *     D(z) &= s_\gamma^{-1}
+ *              \left( \sum_{m=1}^M b'_\gamma(m) \varPhi_m(z) \right).
+ *   \end{aligned}
+ * @f]
  * The filter @f$D(z)@f$ is implemented by cascading filter @f$1/B(z)@f$:
- * @f{eqnarray}{
- *   D(z) &=& \left( \frac{1}{B(z)} \right)^C \\
- *        &=& \left( \frac{1}
- *            {1 + \gamma \sum_{m=1}^M b'_\gamma(m) \varPhi_m(z)} \right)^C .
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     D(z) &= \left( \frac{1}{B(z)} \right)^C \\
+ *          &= \left( \frac{1}
+ *              {1 + \gamma \sum_{m=1}^M b'_\gamma(m) \varPhi_m(z)} \right)^C .
+ *   \end{aligned}
+ * @f]
  *
  * @image html mglsadf_2.png
  *

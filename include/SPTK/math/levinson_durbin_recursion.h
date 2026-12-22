@@ -64,14 +64,16 @@ namespace sptk {
  * The Durbin iterative and efficient algorithm is used to solve the above
  * system by taking the addvantage of the Toeplitz characteristic of the
  * autocorrelation matrix:
- * @f{eqnarray}{
- *   k(i) &=& \frac{-r(i)-\displaystyle\sum_{j=1}^i a^{(i-1)}(j)r(i-j)}
- *                 {E^{(i-1)}}, \\
- *   a^{(i)}(j) &=& a^{(i-1)}(j) + k(i) a^{(i-1)}(i-j), \quad (1 \le j < i) \\
- *   a^{(i)}(i) &=& k(i), \\
- *   E^{(i)} &=& (1-k^2(i)) E^{(i-1)}, \\
- *   && \qquad \qquad \qquad \qquad i = 1,2,\ldots,M
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     k(i) &= \frac{-r(i)-\displaystyle\sum_{j=1}^i a^{(i-1)}(j)r(i-j)}
+ *                   {E^{(i-1)}}, \\
+ *     a^{(i)}(j) &= a^{(i-1)}(j) + k(i) a^{(i-1)}(i-j), \quad (1 \le j < i) \\
+ *     a^{(i)}(i) &= k(i), \\
+ *     E^{(i)} &= (1-k^2(i)) E^{(i-1)}, \\
+ *     & \qquad \qquad \qquad \qquad i = 1,2,\ldots,M
+ *   \end{aligned}
+ * @f]
  * where the initial condition is @f$E^{(0)} = r(0)@f$ and @f$a^{(0)}(1) = 0@f$.
  * The gain @f$K@f$ is calculated as
  * @f[

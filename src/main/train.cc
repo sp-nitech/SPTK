@@ -88,11 +88,13 @@ void PrintUsage(std::ostream* stream) {
  * If @f$L@f$ is not given, an infinite pulse sequence is generated.
  *
  * There are three kind of normalization types:
- * @f{eqnarray}{
- *   \sum_{l=0}^{P-1} x(l+a) &=& 1, \quad (N=0) \\
- *   \frac{1}{P} \sum_{l=0}^{P-1} x^2(l+a) &=& 1, \quad (N=1) \\
- *   \frac{1}{P} \sum_{l=0}^{P-1} x(l+a) &=& 1, \quad (N=2)
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \sum_{l=0}^{P-1} x(l+a) &= 1, \quad (N=0) \\
+ *     \frac{1}{P} \sum_{l=0}^{P-1} x^2(l+a) &= 1, \quad (N=1) \\
+ *     \frac{1}{P} \sum_{l=0}^{P-1} x(l+a) &= 1, \quad (N=2)
+ *   \end{aligned}
+ * @f]
  * where @f$a@f$ is any index.
  *
  * @param[in] argc Number of arguments.

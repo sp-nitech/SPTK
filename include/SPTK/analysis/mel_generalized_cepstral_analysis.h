@@ -53,17 +53,19 @@ namespace sptk {
  *
  * In the mel-generalized cepstral analysis, the spectrum of speech signal is
  * modeled by @f$M@f$-th order mel-generalized cepstral coefficients as follows:
- * @f{eqnarray}{
- *   H(z) &=& s^{-1}_\gamma \left(
- *     \sum_{m=0}^M \tilde{c}_\gamma(m) \tilde{z}^{-m}
- *   \right) \\
- *   &=& \left\{ \begin{array}{ll}
- *     \left( 1 + \gamma \displaystyle\sum_{m=0}^M \tilde{c}_\gamma(m)
- *       \tilde{z}^{-m} \right)^{1/\gamma}, & -1 \le \gamma < 0 \\
- *     \exp \displaystyle\sum_{m=0}^M \tilde{c}_\gamma(m)
- *       \tilde{z}^{-m}, & \gamma = 0
- *   \end{array} \right.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= s^{-1}_\gamma \left(
+ *       \sum_{m=0}^M \tilde{c}_\gamma(m) \tilde{z}^{-m}
+ *     \right) \\
+ *     &= \left\{ \begin{array}{ll}
+ *       \left( 1 + \gamma \displaystyle\sum_{m=0}^M \tilde{c}_\gamma(m)
+ *         \tilde{z}^{-m} \right)^{1/\gamma}, & -1 \le \gamma < 0 \\
+ *       \exp \displaystyle\sum_{m=0}^M \tilde{c}_\gamma(m)
+ *         \tilde{z}^{-m}, & \gamma = 0
+ *     \end{array} \right.
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   \tilde{z}^{-1} = \frac{z^{-1} - \alpha}{1 - \alpha z^{-1}}.

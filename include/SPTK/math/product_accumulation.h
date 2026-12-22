@@ -34,10 +34,12 @@ namespace sptk {
  *   \end{array}
  * @f]
  * After running @c Run @f$T@f$ times, the following statistics are obtained:
- * @f{eqnarray}{
- *        P_0 &=& T, \\
- *     P_1(m) &=& \prod_{t=0}^{T-1} x_t(m).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *          P_0 &= T, \\
+ *       P_1(m) &= \prod_{t=0}^{T-1} x_t(m).
+ *   \end{aligned}
+ * @f]
  */
 class ProductAccumulation {
  public:

@@ -51,10 +51,12 @@ namespace sptk {
  *   \tilde{z}^{-1} = \frac{z^{-1} - \alpha}{1 - \alpha z^{-1}}.
  * @f]
  * The @f$H(z)@f$ can be decomposed as @f$K \cdot D(z)@f$ where
- * @f{eqnarray}{
- *      K &=& \exp \, b(0), \\
- *   D(z) &=& \exp \sum_{m=1}^M b(m) \varPhi_m(z),
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *        K &= \exp \, b(0), \\
+ *     D(z) &= \exp \sum_{m=1}^M b(m) \varPhi_m(z),
+ *   \end{aligned}
+ * @f]
  * and
  * @f[
  *   \varPhi_m(z) = \left\{ \begin{array}{ll}

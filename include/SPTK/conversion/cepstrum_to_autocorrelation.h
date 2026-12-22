@@ -47,12 +47,14 @@ namespace sptk {
  * denote the DFT and the inverse DFT, respectively. From the definition, the
  * relation between the cepstrum and the autocorrelation can be derived as
  * follows:
- * @f{eqnarray}{
- *    c(m) &=& \mathcal{F}^{-1} \left\{
- *             \frac{1}{2} \log|X(\omega)|^2 \right\} \\
- *         &=& \mathcal{F}^{-1} \left\{
- *             \frac{1}{2} \log \mathcal{F} \{r(m)\} \right\},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *      c(m) &= \mathcal{F}^{-1} \left\{
+ *               \frac{1}{2} \log|X(\omega)|^2 \right\} \\
+ *           &= \mathcal{F}^{-1} \left\{
+ *               \frac{1}{2} \log \mathcal{F} \{r(m)\} \right\},
+ *   \end{aligned}
+ * @f]
  * where the Wiener–Khinchin theorem is used. Thus
  * @f[
  *    r(m) = \mathcal{F}^{-1} \{ \exp (2\mathcal{F} \{c(m)\}) \}.

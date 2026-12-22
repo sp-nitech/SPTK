@@ -39,10 +39,12 @@ namespace sptk {
  *   \end{array}
  * @f]
  * where @f$K@f$ is the gain. The conversion is performed by
- * @f{eqnarray}{
- *   k(m) &=& \frac{e^{g(m)} - 1}{e^{g(m)} + 1}\\
- *        &=& \tanh(g(m)/2).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     k(m) &= \frac{e^{g(m)} - 1}{e^{g(m)} + 1}\\
+ *          &= \tanh(g(m)/2).
+ *   \end{aligned}
+ * @f]
  */
 class LogAreaRatioToParcorCoefficients {
  public:

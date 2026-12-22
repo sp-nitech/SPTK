@@ -30,25 +30,27 @@ namespace sptk {
  *   (\boldsymbol{T} + \boldsymbol{H}) \boldsymbol{x} = \boldsymbol{b},
  * @f]
  * where
- * @f{eqnarray}{
- *   \boldsymbol{T} &=& \left[ \begin{array}{ccccc}
- *     t(0)   & t(-1)   & t(-2)  & \cdots & t(-M)   \\
- *     t(1)   & t(0)    & t(-1)  & \cdots & t(-M+1) \\
- *     t(2)   & t(1)    & t(0)   & \ddots & \vdots  \\
- *     \vdots & \vdots  & \ddots & \ddots & t(-1)   \\
- *     t(M)   & t(M-1)  & \cdots & t(1)   & t(0)
- *   \end{array} \right], \\
- *   \boldsymbol{H} &=& \left[ \begin{array}{ccccc}
- *     h(0)   & h(1)    & h(2)   & \cdots & h(M)    \\
- *     h(1)   & h(2)    & h(3)   & \cdots & h(M+1)  \\
- *     h(2)   & t(3)    & h(4)   & \ddots & \vdots  \\
- *     \vdots & \vdots  & \ddots & \ddots & h(2M-1) \\
- *     h(M)   & h(M+1)  & \cdots & h(2M-1)& h(2M)
- *   \end{array} \right], \\
- *   \boldsymbol{b} &=& \left[ \begin{array}{cccc}
- *     b(0)   & b(1)    & \cdots & b(M)
- *   \end{array} \right]^\mathsf{T}. \\
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \boldsymbol{T} &= \left[ \begin{array}{ccccc}
+ *       t(0)   & t(-1)   & t(-2)  & \cdots & t(-M)   \\
+ *       t(1)   & t(0)    & t(-1)  & \cdots & t(-M+1) \\
+ *       t(2)   & t(1)    & t(0)   & \ddots & \vdots  \\
+ *       \vdots & \vdots  & \ddots & \ddots & t(-1)   \\
+ *       t(M)   & t(M-1)  & \cdots & t(1)   & t(0)
+ *     \end{array} \right], \\
+ *     \boldsymbol{H} &= \left[ \begin{array}{ccccc}
+ *       h(0)   & h(1)    & h(2)   & \cdots & h(M)    \\
+ *       h(1)   & h(2)    & h(3)   & \cdots & h(M+1)  \\
+ *       h(2)   & t(3)    & h(4)   & \ddots & \vdots  \\
+ *       \vdots & \vdots  & \ddots & \ddots & h(2M-1) \\
+ *       h(M)   & h(M+1)  & \cdots & h(2M-1)& h(2M)
+ *     \end{array} \right], \\
+ *     \boldsymbol{b} &= \left[ \begin{array}{cccc}
+ *       b(0)   & b(1)    & \cdots & b(M)
+ *     \end{array} \right]^\mathsf{T}. \\
+ *   \end{aligned}
+ * @f]
  *
  * The inputs are @f$(2M+1)@f$ Toeplitz coefficient vector:
  * @f[

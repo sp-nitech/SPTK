@@ -102,12 +102,14 @@ void PrintUsage(std::ostream* stream) {
  *   \log H_0(e^{j\omega}) = \log|H_0(e^{j\omega})| + j \arg H_0(e^{j\omega}).
  * @f]
  * Using the properties of complex conjugate, we obtain
- * @f{eqnarray}{
- *   \sum_{m=1}^M c(m) e^{-j\omega m} + \sum_{m=1}^M c(m) e^{j\omega m}
- *     &=& 2\log |H_0(e^{j\omega})| \\
- *   \sum_{m=-M}^M \hat{c}(m) e^{-j\omega m}
- *     &=& \log |H_0(e^{j\omega})|^2 \\
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \sum_{m=1}^M c(m) e^{-j\omega m} + \sum_{m=1}^M c(m) e^{j\omega m}
+ *       &= 2\log |H_0(e^{j\omega})| \\
+ *     \sum_{m=-M}^M \hat{c}(m) e^{-j\omega m}
+ *       &= \log |H_0(e^{j\omega})|^2 \\
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   \hat{c}(m) = \left\{ \begin{array}{ll}

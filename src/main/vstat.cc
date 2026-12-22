@@ -344,10 +344,12 @@ bool OutputStatistics(const sptk::StatisticsAccumulation& accumulation,
  *   \end{array}
  * @f]
  * where
- * @f{eqnarray}{
- *   \ell_t(l) &=& \mu_t(l) - p(C, T-1) \sqrt{\frac{\sigma^2_t(l,l)}{T-1}}, \\
- *      u_t(l) &=& \mu_t(l) + p(C, T-1) \sqrt{\frac{\sigma^2_t(l,l)}{T-1}},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \ell_t(l) &= \mu_t(l) - p(C, T-1) \sqrt{\frac{\sigma^2_t(l,l)}{T-1}}, \\
+ *        u_t(l) &= \mu_t(l) + p(C, T-1) \sqrt{\frac{\sigma^2_t(l,l)}{T-1}},
+ *   \end{aligned}
+ * @f]
  * and @f$p(C, T-1)@f$ is the upper @f$(100-C)/2@f$-th percentile of the
  * t-distribution with degrees of freedom @f$T-1@f$.
  *

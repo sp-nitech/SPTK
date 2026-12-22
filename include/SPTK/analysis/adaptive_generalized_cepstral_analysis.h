@@ -43,10 +43,12 @@ namespace sptk {
  *     \boldsymbol{c}'^{(n)}_\gamma - \mu^{(n)} \bar{\nabla} \epsilon^{(n)}
  * @f]
  * where
- * @f{eqnarray}{
- *   \mu^{(n)} &=& \frac{a}{M \epsilon^{(n)}}, \\
- *   \epsilon^{(n)} &=& \lambda \epsilon^{(n-1)} + (1-\lambda) e_\gamma^2(n),
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \mu^{(n)} &= \frac{a}{M \epsilon^{(n)}}, \\
+ *     \epsilon^{(n)} &= \lambda \epsilon^{(n-1)} + (1-\lambda) e_\gamma^2(n),
+ *   \end{aligned}
+ * @f]
  * and @f$a@f$ is the step-size factor and @f$\lambda@f$ is the forgetting
  * factor. If @f$\epsilon^{(n)}@f$ is less than @f$\epsilon_{min}@f$,
  * @f$\epsilon^{(n)}@f$ is set to @f$\epsilon_{min}@f$. The estimate of
