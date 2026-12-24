@@ -16,9 +16,10 @@
 
 #include "SPTK/conversion/linear_predictive_coefficients_to_cepstrum.h"
 
-#include <cmath>    // std::log
-#include <cstddef>  // std::size_t
-#include <vector>   // std::vector
+#include <algorithm>  // std::fill
+#include <cmath>      // std::log
+#include <cstddef>    // std::size_t
+#include <vector>     // std::vector
 
 namespace sptk {
 
@@ -55,6 +56,10 @@ bool LinearPredictiveCoefficientsToCepstrum::Run(
 
   output[0] = std::log(input[0]);
   if (0 == num_output_order_) return true;
+  if (0 == num_input_order_) {
+    std::fill(cepstrum->begin() + 1, cepstrum->end(), 0.0);
+    return true;
+  }
 
   output[1] = -input[1];
 
