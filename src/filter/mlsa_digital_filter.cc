@@ -144,6 +144,11 @@ bool MlsaDigitalFilter::Run(const std::vector<double>& filter_coefficients,
     first_output += x;
   }
 
+  if (1 == num_filter_order_) {
+    *filter_output = first_output;
+    return true;
+  }
+
   // Second stage:
   double second_output(0.0);
   {
