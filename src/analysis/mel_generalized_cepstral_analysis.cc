@@ -144,6 +144,10 @@ MelGeneralizedCepstralAnalysis::MelGeneralizedCepstralAnalysis(
   if (0.0 == gamma_) {
     mel_cepstral_analysis_ = new MelCepstralAnalysis(
         fft_length_, num_order_, alpha_, num_iteration_, convergence_threshold);
+    if (!mel_cepstral_analysis_->IsValid()) {
+      is_valid_ = false;
+      return;
+    }
   }
 }
 
@@ -151,18 +155,18 @@ bool MelGeneralizedCepstralAnalysis::Run(
     const std::vector<double>& periodogram,
     std::vector<double>* mel_generalized_cepstrum,
     MelGeneralizedCepstralAnalysis::Buffer* buffer) const {
-  if (0.0 == gamma_) {
-    return mel_cepstral_analysis_->Run(
-        periodogram, mel_generalized_cepstrum,
-        &buffer->buffer_for_mel_cepstral_analysis_);
-  }
-
   // Check inputs.
   const int half_fft_length(fft_length_ / 2);
   if (!is_valid_ ||
       periodogram.size() != static_cast<std::size_t>(half_fft_length + 1) ||
       NULL == mel_generalized_cepstrum || NULL == buffer) {
     return false;
+  }
+
+  if (0.0 == gamma_) {
+    return mel_cepstral_analysis_->Run(
+        periodogram, mel_generalized_cepstrum,
+        &buffer->buffer_for_mel_cepstral_analysis_);
   }
 
   // Prepare memories.
