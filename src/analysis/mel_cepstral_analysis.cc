@@ -26,8 +26,7 @@ namespace {
 
 void CoefficientsFrequencyTransform(const std::vector<double>& input,
                                     int input_length, int output_length,
-                                    double alpha, std::vector<double>* output,
-                                    std::vector<double>* buffer) {
+                                    double alpha, std::vector<double>* output) {
   if (output->size() != static_cast<std::size_t>(output_length)) {
     output->resize(output_length);
   }
@@ -42,22 +41,88 @@ void CoefficientsFrequencyTransform(const std::vector<double>& input,
     return;
   }
 
-  if (buffer->size() != static_cast<std::size_t>(output_length)) {
-    buffer->resize(output_length);
-  }
-
   const double* c(&(input[0]));
-  double* d(&((*buffer)[0]));
   double* g(&((*output)[0]));
 
   std::fill(g, g + output_length, 0.0);
 
-  for (int i(input_length - 1); 0 <= i; --i) {
-    d[0] = g[0];
-    g[0] = c[i];
+  int i(input_length - 1);
+  if (4 <= output_length) {
+    for (; 3 <= i; i -= 4) {
+      const double d0(g[0]);
+      const double g0_0(c[i]);
+      const double d1(g[1]);
+      const double g0_1(d0 + alpha * (d1 - g0_0));
+      const double d2(g[2]);
+      const double g0_2(d1 + alpha * (d2 - g0_1));
+      const double d3(g[3]);
+      const double g0_3(d2 + alpha * (d3 - g0_2));
+
+      const double g1_0(c[i - 1]);
+      const double g1_1(g0_0 + alpha * (g0_1 - g1_0));
+      const double g1_2(g0_1 + alpha * (g0_2 - g1_1));
+
+      const double g2_0(c[i - 2]);
+      const double g2_1(g1_0 + alpha * (g1_1 - g2_0));
+
+      const double g3_0(c[i - 3]);
+
+      g[0] = g3_0;
+
+      double p0(d3), q0(g0_3);
+      double p1(g0_2), q1(g1_2);
+      double p2(g1_1), q2(g2_1);
+      double p3(g2_0), q3(g3_0);
+
+      for (int j(4); j < output_length; ++j) {
+        const double x0(g[j]);
+        const double n0(p0 + alpha * (x0 - q0));
+        const double n1(p1 + alpha * (q0 - q1));
+        const double n2(p2 + alpha * (q1 - q2));
+        const double n3(p3 + alpha * (q2 - q3));
+        g[j - 3] = n3;
+        p0 = x0;
+        p1 = q0;
+        p2 = q1;
+        p3 = q2;
+        q0 = n0;
+        q1 = n1;
+        q2 = n2;
+        q3 = n3;
+      }
+
+      {
+        const double n1(p1 + alpha * (q0 - q1));
+        const double n2(p2 + alpha * (q1 - q2));
+        const double n3(p3 + alpha * (q2 - q3));
+        g[output_length - 3] = n3;
+        p2 = q1;
+        p3 = q2;
+        q1 = n1;
+        q2 = n2;
+        q3 = n3;
+      }
+      {
+        const double n2(p2 + alpha * (q1 - q2));
+        const double n3(p3 + alpha * (q2 - q3));
+        g[output_length - 2] = n3;
+        p3 = q2;
+        q2 = n2;
+        q3 = n3;
+      }
+      g[output_length - 1] = p3 + alpha * (q2 - q3);
+    }
+  }
+
+  for (; 0 <= i; --i) {
+    double d_prev(g[0]);
+    double g_prev(c[i]);
+    g[0] = g_prev;
     for (int j(1); j < output_length; ++j) {
-      d[j] = g[j];
-      g[j] = d[j - 1] + alpha * (d[j] - g[j - 1]);
+      const double d_cur(g[j]);
+      g_prev = d_prev + alpha * (d_cur - g_prev);
+      g[j] = g_prev;
+      d_prev = d_cur;
     }
   }
 }
@@ -198,8 +263,7 @@ bool MelCepstralAnalysis::Run(const std::vector<double>& periodogram,
 
     // r -> \tilde{r}
     CoefficientsFrequencyTransform(buffer->r_, half_fft_length + 1,
-                                   2 * length - 1, alpha_, &buffer->rt_,
-                                   &buffer->b_);
+                                   2 * length - 1, alpha_, &buffer->rt_);
 
     // Check convergence.
     // (Note that the check can be done after updating mel-cepstrum, but to
