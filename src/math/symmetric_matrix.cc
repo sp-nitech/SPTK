@@ -144,8 +144,9 @@ bool SymmetricMatrix::SetDiagonal(
 bool SymmetricMatrix::CholeskyDecomposition(
     SymmetricMatrix* lower_triangular_matrix,
     std::vector<double>* diagonal_elements) const {
-  if (NULL == lower_triangular_matrix || NULL == diagonal_elements ||
-      this == lower_triangular_matrix || 0.0 == index_[0][0]) {
+  if (num_dimension_ <= 0 || NULL == lower_triangular_matrix ||
+      NULL == diagonal_elements || this == lower_triangular_matrix ||
+      0.0 == index_[0][0]) {
     return false;
   }
 
@@ -184,7 +185,7 @@ bool SymmetricMatrix::CholeskyDecomposition(
 }
 
 bool SymmetricMatrix::Invert(SymmetricMatrix* inverse_matrix) const {
-  if (NULL == inverse_matrix || this == inverse_matrix) {
+  if (num_dimension_ <= 0 || NULL == inverse_matrix || this == inverse_matrix) {
     return false;
   }
 
