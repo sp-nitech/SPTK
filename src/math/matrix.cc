@@ -17,6 +17,7 @@
 #include "SPTK/math/matrix.h"
 
 #include <algorithm>   // std::fill, std::min, std::transform
+#include <cstddef>     // std::size_t
 #include <functional>  // std::minus, std::negate, std::plus
 #include <stdexcept>   // std::logic_error, std::out_of_range
 #include <vector>      // std::vector
@@ -138,12 +139,101 @@ Matrix Matrix::operator*(const Matrix& matrix) const {
   if (num_column_ != matrix.num_row_) {
     throw std::logic_error(kErrorMessageForLogicError);
   }
-  Matrix result(num_row_, matrix.num_column_);
-  for (int i(0); i < num_row_; ++i) {
-    for (int j(0); j < matrix.num_column_; ++j) {
-      for (int k(0); k < num_column_; ++k) {
-        result.index_[i][j] += index_[i][k] * matrix.index_[k][j];
+  const int num_rows(num_row_);
+  const int num_cols(matrix.num_column_);
+  const int inner_dim(num_column_);
+  Matrix result(num_rows, num_cols);
+  if (0 == num_rows || 0 == num_cols || 0 == inner_dim) {
+    return result;
+  }
+
+  const double* a_data(&data_[0]);
+  const double* b_data(&matrix.data_[0]);
+  double* c_data(&result.data_[0]);
+
+  // 2x4 register-blocked matmul with contiguous B rows and exact left-to-right
+  // k = 0..inner_dim-1 summation order for every C[i][j].
+  int i(0);
+  for (; i + 1 < num_rows; i += 2) {
+    const double* a0(a_data + static_cast<std::size_t>(i) * inner_dim);
+    const double* a1(a_data + static_cast<std::size_t>(i + 1) * inner_dim);
+    double* c0(c_data + static_cast<std::size_t>(i) * num_cols);
+    double* c1(c_data + static_cast<std::size_t>(i + 1) * num_cols);
+
+    int j(0);
+    for (; j + 3 < num_cols; j += 4) {
+      double s00(0.0), s01(0.0), s02(0.0), s03(0.0);
+      double s10(0.0), s11(0.0), s12(0.0), s13(0.0);
+      const double* bk(b_data + j);
+      for (int k(0); k < inner_dim; ++k) {
+        const double av0(a0[k]);
+        const double av1(a1[k]);
+        const double bv0(bk[0]);
+        const double bv1(bk[1]);
+        const double bv2(bk[2]);
+        const double bv3(bk[3]);
+        s00 += av0 * bv0;
+        s01 += av0 * bv1;
+        s02 += av0 * bv2;
+        s03 += av0 * bv3;
+        s10 += av1 * bv0;
+        s11 += av1 * bv1;
+        s12 += av1 * bv2;
+        s13 += av1 * bv3;
+        bk += num_cols;
       }
+      c0[j] = s00;
+      c0[j + 1] = s01;
+      c0[j + 2] = s02;
+      c0[j + 3] = s03;
+      c1[j] = s10;
+      c1[j + 1] = s11;
+      c1[j + 2] = s12;
+      c1[j + 3] = s13;
+    }
+    for (; j < num_cols; ++j) {
+      double s0(0.0);
+      double s1(0.0);
+      const double* bk(b_data + j);
+      for (int k(0); k < inner_dim; ++k) {
+        const double bv(*bk);
+        s0 += a0[k] * bv;
+        s1 += a1[k] * bv;
+        bk += num_cols;
+      }
+      c0[j] = s0;
+      c1[j] = s1;
+    }
+  }
+
+  for (; i < num_rows; ++i) {
+    const double* a0(a_data + static_cast<std::size_t>(i) * inner_dim);
+    double* c0(c_data + static_cast<std::size_t>(i) * num_cols);
+    int j(0);
+    for (; j + 3 < num_cols; j += 4) {
+      double s0(0.0), s1(0.0), s2(0.0), s3(0.0);
+      const double* bk(b_data + j);
+      for (int k(0); k < inner_dim; ++k) {
+        const double av0(a0[k]);
+        s0 += av0 * bk[0];
+        s1 += av0 * bk[1];
+        s2 += av0 * bk[2];
+        s3 += av0 * bk[3];
+        bk += num_cols;
+      }
+      c0[j] = s0;
+      c0[j + 1] = s1;
+      c0[j + 2] = s2;
+      c0[j + 3] = s3;
+    }
+    for (; j < num_cols; ++j) {
+      double s0(0.0);
+      const double* bk(b_data + j);
+      for (int k(0); k < inner_dim; ++k) {
+        s0 += a0[k] * (*bk);
+        bk += num_cols;
+      }
+      c0[j] = s0;
     }
   }
   return result;
