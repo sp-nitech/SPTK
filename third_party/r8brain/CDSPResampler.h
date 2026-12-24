@@ -9,7 +9,7 @@
  * This file includes the master sample rate converter (resampler) class that
  * combines all elements of this library into a single front-end class.
  *
- * r8brain-free-src Copyright (c) 2013-2025 Aleksey Vaneev
+ * r8brain-free-src Copyright (c) 2013-2026 Aleksey Vaneev
  *
  * See the "LICENSE" file for license.
  */
@@ -35,6 +35,13 @@ namespace r8b {
  * Note that objects of this class can be constructed on the stack as it has a
  * small member data size. The default template parameters of this class are
  * suited for 27-bit fixed point resampling.
+ *
+ * WARNING: Since FFT and filter object caches are global static variables,
+ * objects of the resampler class should not be declared as global variables
+ * to avoid causing crashes on exit; they should instead be allocated on the
+ * heap or stack. Additionally, under pre-C++11 standards only, the first-ever
+ * resampler object must be constructed in a non-concurrent context (i.e.,
+ * not concurrently).
  *
  * Use the CDSPResampler16 class for 16-bit resampling.
  *
@@ -118,15 +125,15 @@ public:
 		const int aMaxInLen, const double ReqTransBand = 2.0,
 		const double ReqAtten = 206.91,
 		const EDSPFilterPhaseResponse ReqPhase = fprLinearPhase )
-		: StepCapacity( 0 )
-		, StepCount( 0 )
-		, MaxInLen( aMaxInLen )
+		: MaxInLen( aMaxInLen )
 		, CurMaxOutLen( aMaxInLen )
 		, LatencyFrac( 0.0 )
 	{
 		R8BASSERT( SrcSampleRate > 0.0 );
 		R8BASSERT( DstSampleRate > 0.0 );
 		R8BASSERT( MaxInLen > 0 );
+		R8BASSERT( ReqTransBand > 0.0 );
+		R8BASSERT( ReqAtten > 0.0 );
 
 		R8BCONSOLE( "* CDSPResampler: src=%.1f dst=%.1f len=%i tb=%.1f "
 			"att=%.2f ph=%i\n", SrcSampleRate, DstSampleRate, aMaxInLen,
@@ -164,7 +171,7 @@ public:
 				addProcessor( new CDSPBlockConvolver(
 					CDSPFIRFilterCache :: getLPFilter(
 					1.0 / ( num > den ? num : den ), ReqTransBand,
-					ReqAtten, ReqPhase, num ), num, den, LatencyFrac ));
+					ReqAtten, ReqPhase, num, den ), num, den, LatencyFrac ));
 
 				createTmpBuffers();
 				return;
@@ -176,11 +183,12 @@ public:
 		for( i = 2; i <= 3; i++ )
 		{
 			bool WasFound = false;
+			double sm = i;
 			int c = 0;
 
 			while( true )
 			{
-				const double NewSR = SrcSampleRate * ( i << c );
+				const double NewSR = SrcSampleRate * sm;
 
 				if( NewSR == DstSampleRate )
 				{
@@ -193,6 +201,7 @@ public:
 					break;
 				}
 
+				sm *= 2.0;
 				c++;
 			}
 
@@ -200,14 +209,14 @@ public:
 			{
 				addProcessor( new CDSPBlockConvolver(
 					CDSPFIRFilterCache :: getLPFilter( 1.0 / i, ReqTransBand,
-					ReqAtten, ReqPhase, i ), i, 1, LatencyFrac ));
+					ReqAtten, ReqPhase, i, 1 ), i, 1, LatencyFrac ));
 
-				const bool IsThird = ( i == 3 );
+				const bool IsThirdFirst = ( i == 3 );
 
 				for( i = 0; i < c; i++ )
 				{
-					addProcessor( new CDSPHBUpsampler( ReqAtten, i, IsThird,
-						LatencyFrac ));
+					addProcessor( new CDSPHBUpsampler( ReqAtten, i,
+						( IsThirdFirst || i > 1 ), LatencyFrac ));
 				}
 
 				createTmpBuffers();
@@ -224,7 +233,7 @@ public:
 
 			addProcessor( new CDSPBlockConvolver(
 				CDSPFIRFilterCache :: getLPFilter( NormFreq, ReqTransBand,
-				ReqAtten, ReqPhase, 2.0 ), 2, 1, LatencyFrac ));
+				ReqAtten, ReqPhase, 2.0, 1 ), 2, 1, LatencyFrac ));
 
 			// Try intermediate interpolated resampling with subsequent 2X
 			// or 3X upsampling.
@@ -237,11 +246,11 @@ public:
 				// (this keeps the latency under control).
 
 			int c = 0;
-			int div = 1;
+			double div = 1.0;
 
 			while( true )
 			{
-				const int ndiv = div * 2;
+				const double ndiv = div * 2.0;
 
 				if( DstSampleRate < ThreshSampleRate * ndiv )
 				{
@@ -250,22 +259,6 @@ public:
 
 				div = ndiv;
 				c++;
-			}
-
-			int c2 = 0;
-			int div2 = 1;
-
-			while( true )
-			{
-				const int ndiv = div * ( c2 == 0 ? 3 : 2 );
-
-				if( DstSampleRate < ThreshSampleRate * ndiv )
-				{
-					break;
-				}
-
-				div2 = ndiv;
-				c2++;
 			}
 
 			const double SrcSampleRate2 = SrcSampleRate * 2.0;
@@ -285,18 +278,7 @@ public:
 			{
 				// Add steps using intermediate interpolation.
 
-				int num;
-
-				if( c2 > 0 && div2 > div )
-				{
-					div = div2;
-					c = c2;
-					num = 3;
-				}
-				else
-				{
-					num = 2;
-				}
+				const int num = 2;
 
 				addProcessor( new CDSPFracInterpolator( SrcSampleRate2 * div,
 					DstSampleRate, ReqAtten, false, LatencyFrac ));
@@ -312,14 +294,12 @@ public:
 
 				addProcessor( new CDSPBlockConvolver(
 					CDSPFIRFilterCache :: getLPFilter( 1.0 / num, tb,
-					ReqAtten, ReqPhase, num ), num, 1, LatencyFrac ));
-
-				const bool IsThird = ( num == 3 );
+					ReqAtten, ReqPhase, num, 1 ), num, 1, LatencyFrac ));
 
 				for( i = 1; i < c; i++ )
 				{
 					addProcessor( new CDSPHBUpsampler( ReqAtten, i - 1,
-						IsThird, LatencyFrac ));
+						( i > 2 ), LatencyFrac ));
 				}
 			}
 			else
@@ -335,21 +315,22 @@ public:
 		// Use downsampling steps, including power-of-2 downsampling.
 
 		double CheckSR = DstSampleRate * 4.0;
+		double SrcSRDiv = 1.0;
 		int c = 0;
-		double FinGain = 1.0;
 
 		while( CheckSR <= SrcSampleRate )
 		{
 			c++;
 			CheckSR *= 2.0;
-			FinGain *= 0.5;
+			SrcSRDiv *= 2.0;
 		}
 
-		const int SrcSRDiv = ( 1 << c );
-		int downf;
+		const double FinGain = 1.0 / SrcSRDiv;
+
 		double NormFreq = 0.5;
 		bool UseInterp = true;
-		bool IsThird = false;
+		bool IsThirdFirst = false;
+		int downf;
 
 		for( downf = 2; downf <= 3; downf++ )
 		{
@@ -357,7 +338,7 @@ public:
 			{
 				NormFreq = 1.0 / downf;
 				UseInterp = false;
-				IsThird = ( downf == 3 );
+				IsThirdFirst = ( downf == 3 );
 				break;
 			}
 		}
@@ -366,56 +347,49 @@ public:
 		{
 			downf = 1;
 			NormFreq = DstSampleRate * SrcSRDiv / SrcSampleRate;
-			IsThird = ( NormFreq * 3.0 <= 1.0 );
+			IsThirdFirst = ( NormFreq * 3.0 <= 1.0 );
 		}
 
 		for( i = 0; i < c; i++ )
 		{
 			// Use fixed, very relaxed 2X downsampling filters, that at the
-			// final stage only guarantee stop-band between 0.75 and pi.
-			// 0.5-0.75 range will be aliased to 0.25-0.5 range which will
-			// then be filtered out by the final filter.
+			// final stage only guarantee stop-band between 0.75 and 1.0 of
+			// Nyquist. 0.5-0.75 range will be aliased to 0.25-0.5 range which
+			// will then be filtered out by the final filter.
 
-			addProcessor( new CDSPHBDownsampler( ReqAtten, c - 1 - i, IsThird,
-				LatencyFrac ));
+			addProcessor( new CDSPHBDownsampler( ReqAtten, c - 1 - i,
+				( IsThirdFirst || i < c - 2 ), LatencyFrac ));
 		}
 
 		addProcessor( new CDSPBlockConvolver(
 			CDSPFIRFilterCache :: getLPFilter( NormFreq, ReqTransBand,
-			ReqAtten, ReqPhase, FinGain ), 1, downf, LatencyFrac ));
+			ReqAtten, ReqPhase, FinGain, downf ), 1, downf, LatencyFrac ));
 
 		if( UseInterp )
 		{
 			addProcessor( new CDSPFracInterpolator( SrcSampleRate,
-				DstSampleRate * SrcSRDiv, ReqAtten, IsThird, LatencyFrac ));
+				DstSampleRate * SrcSRDiv, ReqAtten, IsThirdFirst,
+				LatencyFrac ));
 		}
 
 		createTmpBuffers();
 	}
 
-	virtual ~CDSPResampler()
-	{
-		int i;
-
-		for( i = 0; i < StepCount; i++ )
-		{
-			delete Steps[ i ];
-		}
-	}
-
-	virtual int getInLenBeforeOutPos( const int ReqOutPos ) const
+	virtual int getInLenBeforeOutPos( int ReqOutPos ) const
 	{
 		R8BASSERT( ReqOutPos >= 0 );
 
-		int ReqInSamples = ReqOutPos;
-		int c = StepCount;
-
-		while( --c >= 0 )
+		if( Next != R8B_NULL )
 		{
-			ReqInSamples = Steps[ c ] -> getInLenBeforeOutPos( ReqInSamples );
+			ReqOutPos = Next -> getInLenBeforeOutPos( ReqOutPos );
 		}
 
-		return( ReqInSamples );
+		if( StepFirst != R8B_NULL )
+		{
+			ReqOutPos = StepFirst -> getInLenBeforeOutPos( ReqOutPos );
+		}
+
+		return( ReqOutPos );
 	}
 
 	/**
@@ -520,11 +494,12 @@ public:
 
 	virtual void clear()
 	{
-		int i;
+		CDSPProcessor* ps = StepFirst;
 
-		for( i = 0; i < StepCount; i++ )
+		while( ps != R8B_NULL )
 		{
-			Steps[ i ] -> clear();
+			ps -> clear();
+			ps = ps -> Next;
 		}
 	}
 
@@ -558,16 +533,19 @@ public:
 
 	virtual int process( double* ip0, int l, double*& op0 )
 	{
-		R8BASSERT( l >= 0 );
+		R8BASSERT( l >= 0 && l <= MaxInLen );
 
 		double* ip = ip0;
-		int i;
+		int tp = 0;
+		CDSPProcessor* ps = StepFirst;
 
-		for( i = 0; i < StepCount; i++ )
+		while( ps != R8B_NULL )
 		{
-			double* op = TmpBufs[ i & 1 ];
-			l = Steps[ i ] -> process( ip, l, op );
+			double* op = TmpBufs[ tp ];
+			l = ps -> process( ip, l, op );
+			ps = ps -> Next;
 			ip = op;
+			tp ^= 1;
 		}
 
 		op0 = ip;
@@ -590,7 +568,7 @@ public:
 	 */
 
 	template< typename Tin, typename Tout >
-	void oneshot( const Tin* ip, int iplen, Tout* op, int oplen )
+	void oneshot( Tin* ip, int iplen, Tout* op, int oplen )
 	{
 		CFixedBuffer< double > Buf( MaxInLen );
 		bool IsZero = false;
@@ -615,21 +593,7 @@ public:
 			else
 			{
 				rc = min( iplen, MaxInLen );
-
-				if( sizeof( Tin ) == sizeof( double ))
-				{
-					p = (double*) ip;
-				}
-				else
-				{
-					p = &Buf[ 0 ];
-
-					for( i = 0; i < rc; i++ )
-					{
-						p[ i ] = ip[ i ];
-					}
-				}
-
+				p = getOneshotBuf( ip, Buf, rc );
 				ip += rc;
 				iplen -= rc;
 			}
@@ -651,9 +615,10 @@ public:
 	}
 
 private:
-	CFixedBuffer< CDSPProcessor* > Steps; ///< Array of processing steps.
-	int StepCapacity; ///< The capacity of the `Steps` array.
-	int StepCount; ///< The number of created processing steps.
+	CPtrKeeper< CDSPProcessor > StepFirst; ///< The first processor in the
+		///< singly-linked list.
+	CDSPProcessor* StepLast; ///< The last processor in the singly-linked
+		///< list.
 	int MaxInLen; ///< Maximal input length.
 	CFixedBuffer< double > TmpBufAll; ///< Buffer containing both temporary
 		///< buffers.
@@ -676,14 +641,16 @@ private:
 
 	void addProcessor( CDSPProcessor* const Proc )
 	{
-		if( StepCount == StepCapacity )
+		if( StepFirst != R8B_NULL )
 		{
-			// Reallocate and increase Steps array's capacity.
-
-			const int NewCapacity = StepCapacity + 8;
-			Steps.realloc( StepCapacity, NewCapacity );
-			StepCapacity = NewCapacity;
+			StepLast -> Next = Proc;
 		}
+		else
+		{
+			StepFirst = Proc;
+		}
+
+		StepLast = Proc;
 
 		LatencyFrac = Proc -> getLatencyFrac();
 		CurMaxOutLen = Proc -> getMaxOutLen( CurMaxOutLen );
@@ -694,9 +661,6 @@ private:
 		}
 
 		CurTmpBuf ^= 1;
-
-		Steps[ StepCount ] = Proc;
-		StepCount++;
 	}
 
 	/**
@@ -715,6 +679,42 @@ private:
 		}
 
 		R8BCONSOLE( "* CDSPResampler: init done\n" );
+	}
+
+	/**
+	 * @brief Auxiliary function for input buffer type convrsion in the
+	 * oneshot() function.
+	 *
+	 * @param ip Input buffer pointer.
+	 * @return `ip` verbatim, without type conversion.
+	 */
+
+	static double* getOneshotBuf( double* const ip, double* const, const int )
+	{
+		return( ip );
+	}
+
+	/**
+	 * @brief Auxiliary function for input buffer type conversion in the
+	 * oneshot() function.
+	 *
+	 * @param ip Input buffer pointer.
+	 * @param Buf Temporary buffer.
+	 * @param rc Input sample count.
+	 * @return `Buf` filled with input samples converted from `float`.
+	 */
+
+	static double* getOneshotBuf( float* const ip, double* const Buf,
+		const int rc )
+	{
+		int i;
+
+		for( i = 0; i < rc; i++ )
+		{
+			Buf[ i ] = ip[ i ];
+		}
+
+		return( Buf );
 	}
 };
 

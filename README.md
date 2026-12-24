@@ -5,8 +5,7 @@ The Speech Signal Processing Toolkit (SPTK) is a comprehensive suite of software
 - Older version: [SPTK3](https://sourceforge.net/projects/sp-tk/)
 - PyTorch version: [diffsptk](https://github.com/sp-nitech/diffsptk)
 
-[![](https://img.shields.io/badge/docs-latest-blue.svg)](https://sp-nitech.github.io/sptk/latest/)
-[![](https://img.shields.io/badge/docs-stable-blue.svg)](https://sp-nitech.github.io/sptk/4.4/)
+[![](https://img.shields.io/badge/docs-stable-blue.svg)](https://sp-nitech.github.io/sptk/stable/)
 [![](https://img.shields.io/badge/license-Apache%202.0-green.svg)](https://github.com/sp-nitech/SPTK/blob/master/LICENSE)
 [![](https://github.com/sp-nitech/SPTK/workflows/build/badge.svg)](https://github.com/sp-nitech/SPTK/actions)
 
@@ -29,7 +28,7 @@ Furthermore, all parameters are configured via command-line options, making the 
 
 For more information, please refer to the following resources:
 
-- [**Reference Manual**](https://sp-nitech.github.io/sptk/latest/) - Detailed command specifications and usage.
+- [**Reference Manual**](https://sp-nitech.github.io/sptk/stable/) - Detailed command specifications and usage.
 - [**Tutorial Slides**](https://speakerdeck.com/takenori/introduction-to-sptk-a-toolkit-for-speech-signal-processing) - A great starting point for beginners to understand the basics of SPTK.
 - [**Interactive Tutorial**](https://colab.research.google.com/drive/1vmbIJQDhT5F26eCE5iYKQuEEGxYUv-uJ?usp=drive_link) (Google Colab) — The easiest way to try SPTK in your browser.
 - [**Conference Paper**](https://www.isca-archive.org/ssw_2023/yoshimura23_ssw.html) - For technical details and background, please refer to our publication in the ISCA Archive.

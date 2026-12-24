@@ -51,11 +51,13 @@ namespace sptk {
  *   H(z) = \frac{K}{1 + \displaystyle\sum_{m=1}^M a(m) z^{-m}}.
  * @f]
  * The inverse filter can be written as
- * @f{eqnarray}{
- *   \frac{1}{H(z)} &=& \frac{1 + \displaystyle\sum_{m=1}^M a(m) z^{-m}}{K} \\
- *                  &=& \frac{1}{K} + \sum_{m=1}^M \frac{a(m)}{K} z^{-m} \\
- *                  &=& \sum_{m=0}^M b(m) z^{-m}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \frac{1}{H(z)} &= \frac{1 + \displaystyle\sum_{m=1}^M a(m) z^{-m}}{K} \\
+ *                    &= \frac{1}{K} + \sum_{m=1}^M \frac{a(m)}{K} z^{-m} \\
+ *                    &= \sum_{m=0}^M b(m) z^{-m}.
+ *   \end{aligned}
+ * @f]
  * The conversion is symmetric.
  */
 class AllPoleToAllZeroDigitalFilterCoefficients {

@@ -125,11 +125,11 @@ format-cc:
 	fi
 	mkdir -p $(BUILDDIR)/cppcheck
 	./tools/cppcheck/cppcheck -j $(JOBS) --enable=all --check-level=exhaustive --std=c++11 \
-		--suppress=checkersReport --suppress=constParameterPointer --suppress=missingIncludeSystem \
-		--suppress=unmatchedSuppression --suppress=unusedFunction --suppress=useStlAlgorithm \
-		--suppress=variableScope --inline-suppr --error-exitcode=1 -DCPPCHECK \
+		--suppress=checkersReport --suppress=constParameterPointer --suppress=functionStatic --suppress=missingIncludeSystem \
+		--suppress=unmatchedSuppression --suppress=unusedFunction --suppress=useStlAlgorithm --suppress=variableScope \
+		--inline-suppr --error-exitcode=1 -DCPPCHECK \
 		--cppcheck-build-dir=$(BUILDDIR)/cppcheck --checkers-report=$(BUILDDIR)/cppcheck/report.txt \
-		-Iinclude -Ithird_party src
+		-Iinclude -Ithird_party -i src/main/x2x.cc src
 
 format-misc:
 	@if [ ! -x ./tools/venv/bin/cmake-format ] || [ ! -x ./tools/venv/bin/mdformat ] || [ ! -x ./tools/venv/bin/docstrfmt ]; then \

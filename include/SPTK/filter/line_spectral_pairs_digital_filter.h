@@ -31,10 +31,14 @@ namespace sptk {
  *   H(z) = \displaystyle\frac{K}{1 + \frac{P(z) - 1 + Q(z) - 1}{2}},
  * @f]
  * where
- * @f{eqnarray}{
- *   P(z)&=&(1-z^{-1})\prod_{m=2,4,\ldots}^M (1-2\cos\omega(m)z^{-1}+z^{-2}), \\
- *   Q(z)&=&(1+z^{-1})\prod_{m=1,3,\ldots}^M (1-2\cos\omega(m)z^{-1}+z^{-2}).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     P(z) &= (1-z^{-1})\prod_{m=2,4,\ldots}^M
+ *             (1-2\cos\omega(m)z^{-1}+z^{-2}), \\
+ *     Q(z) &= (1+z^{-1})\prod_{m=1,3,\ldots}^M
+ *             (1-2\cos\omega(m)z^{-1}+z^{-2}).
+ *   \end{aligned}
+ * @f]
  *
  * Given the @f$M@f$-th order filter coefficients,
  * @f[

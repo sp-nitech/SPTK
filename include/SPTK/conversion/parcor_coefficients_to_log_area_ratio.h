@@ -39,10 +39,12 @@ namespace sptk {
  *   \end{array}
  * @f]
  * where @f$K@f$ is the gain. The conversion is performed by
- * @f{eqnarray}{
- *   g(m) &=& \frac{1 + k(m)}{1 - k(m)} \\
- *        &=& 2\tanh^{-1}(k(m)).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     g(m) &= \frac{1 + k(m)}{1 - k(m)} \\
+ *          &= 2\tanh^{-1}(k(m)).
+ *   \end{aligned}
+ * @f]
  */
 class ParcorCoefficientsToLogAreaRatio {
  public:

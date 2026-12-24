@@ -44,21 +44,23 @@ namespace sptk {
  *   \boldsymbol{b} = \boldsymbol{A}^{-1}\tilde{\boldsymbol{c}},
  * @f]
  * where
- * @f{eqnarray}{
- *   \boldsymbol{A}^{-1} &=& \left[ \begin{array}{ccccc}
- *     1      & -\alpha & (-\alpha)^2 & \cdots & (-\alpha)^M  \\
- *     0      & 1       & -\alpha     & \ddots & \vdots       \\
- *     0      & 0       & 1           & \ddots & (-\alpha)^2  \\
- *     \vdots & \vdots  & \ddots      & \ddots & -\alpha      \\
- *     0      & 0       & \cdots      & 0      & 1            \\
- *   \end{array} \right], \\
- *   \boldsymbol{b} &=& \left[ \begin{array}{cccc}
- *      b(0) & b(1) & \cdots & b(M)
- *   \end{array} \right]^{\mathsf{T}}, \\
- *   \tilde{\boldsymbol{c}} &=& \left[ \begin{array}{cccc}
- *     \tilde{c}(0) & \tilde{c}(1) & \cdots & \tilde{c}(M)
- *   \end{array} \right]^{\mathsf{T}}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \boldsymbol{A}^{-1} &= \left[ \begin{array}{ccccc}
+ *       1      & -\alpha & (-\alpha)^2 & \cdots & (-\alpha)^M  \\
+ *       0      & 1       & -\alpha     & \ddots & \vdots       \\
+ *       0      & 0       & 1           & \ddots & (-\alpha)^2  \\
+ *       \vdots & \vdots  & \ddots      & \ddots & -\alpha      \\
+ *       0      & 0       & \cdots      & 0      & 1            \\
+ *     \end{array} \right], \\
+ *     \boldsymbol{b} &= \left[ \begin{array}{cccc}
+ *        b(0) & b(1) & \cdots & b(M)
+ *     \end{array} \right]^{\mathsf{T}}, \\
+ *     \tilde{\boldsymbol{c}} &= \left[ \begin{array}{cccc}
+ *       \tilde{c}(0) & \tilde{c}(1) & \cdots & \tilde{c}(M)
+ *     \end{array} \right]^{\mathsf{T}}.
+ *   \end{aligned}
+ * @f]
  * The conversion is implemented with low computational complexity in a
  * recursive manner as follows:
  * @f[

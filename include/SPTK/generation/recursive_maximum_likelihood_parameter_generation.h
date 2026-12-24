@@ -37,16 +37,18 @@ namespace sptk {
  *   \end{array}
  * @f]
  * where
- * @f{eqnarray}{
- *   \boldsymbol{\mu}_t &=& \left[ \begin{array}{cccc}
- *     \boldsymbol{\mu}_t^{(0)}, & \boldsymbol{\mu}_t^{(1)}, &
- *     \ldots, & \boldsymbol{\mu}_t^{(D)}
- *   \end{array} \right] \\
- *   \boldsymbol{\varSigma}_t &=& \left[ \begin{array}{cccc}
- *     \boldsymbol{\varSigma}_t^{(0)}, & \boldsymbol{\varSigma}_t^{(1)}, &
- *     \ldots, & \boldsymbol{\varSigma}_t^{(D)}
- *   \end{array} \right].
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \boldsymbol{\mu}_t &= \left[ \begin{array}{cccc}
+ *       \boldsymbol{\mu}_t^{(0)}, & \boldsymbol{\mu}_t^{(1)}, &
+ *       \ldots, & \boldsymbol{\mu}_t^{(D)}
+ *     \end{array} \right] \\
+ *     \boldsymbol{\varSigma}_t &= \left[ \begin{array}{cccc}
+ *       \boldsymbol{\varSigma}_t^{(0)}, & \boldsymbol{\varSigma}_t^{(1)}, &
+ *       \ldots, & \boldsymbol{\varSigma}_t^{(D)}
+ *     \end{array} \right].
+ *   \end{aligned}
+ * @f]
  * The output is the sequence of the @f$M@f$-th order smoothed static feature
  * components:
  * @f[

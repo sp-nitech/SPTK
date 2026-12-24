@@ -44,25 +44,31 @@ namespace sptk {
  * where @f$L@f$ is the FFT length.
  *
  * The general form of transfer function is given by
- * @f{eqnarray}{
- *   H(z) &=& \frac{\sum_{m=0}^M b(m) z^{-m}}{\sum_{n=0}^N a(n) z^{-n}} \\
- *        &=& \frac{B(z)}{A(z)}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= \frac{\sum_{m=0}^M b(m) z^{-m}}{\sum_{n=0}^N a(n) z^{-n}} \\
+ *          &= \frac{B(z)}{A(z)}.
+ *   \end{aligned}
+ * @f]
  * where @f$a(0)=1@f$. It can be rewritten as
- * @f{eqnarray}{
- *   H(z) &=& \frac{B_R(z) + i B_I(z)}{A_R(z) + i A_I(z)} \\
- *        &=& \frac{B_R(z) + i B_I(z)}{A_R(z) + i A_I(z)} \cdot
- *            \frac{A_R(z) - i A_I(z)}{A_R(z) - i A_I(z)} \\
- *        &=& \frac{B_R(z) A_R(z) + B_I(z) A_I(z)}{A_R^2(z) + A_I^2(z)} +i
- *            \frac{B_I(z) A_R(z) - B_R(z) A_I(z)}{A_R^2(z) + A_I^2(z)}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= \frac{B_R(z) + i B_I(z)}{A_R(z) + i A_I(z)} \\
+ *          &= \frac{B_R(z) + i B_I(z)}{A_R(z) + i A_I(z)} \cdot
+ *              \frac{A_R(z) - i A_I(z)}{A_R(z) - i A_I(z)} \\
+ *          &= \frac{B_R(z) A_R(z) + B_I(z) A_I(z)}{A_R^2(z) + A_I^2(z)} +i
+ *              \frac{B_I(z) A_R(z) - B_R(z) A_I(z)}{A_R^2(z) + A_I^2(z)}.
+ *   \end{aligned}
+ * @f]
  * where the subscripts @f$R@f$ and @f$I@f$ denote the real and imaginary parts.
  * Thus
- * @f{eqnarray}{
- *   \angle H(z) &=& \tan^{-1} \left(\frac{H_I(z)}{H_R(z)}\right) \\
- *               &=& \tan^{-1} \left( \frac{B_I(z) A_R(z) - B_R(z) A_I(z)}
- *                             {B_R(z) A_R(z) + B_I(z) A_I(z)} \right).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \angle H(z) &= \tan^{-1} \left(\frac{H_I(z)}{H_R(z)}\right) \\
+ *                 &= \tan^{-1} \left( \frac{B_I(z) A_R(z) - B_R(z) A_I(z)}
+ *                               {B_R(z) A_R(z) + B_I(z) A_I(z)} \right).
+ *   \end{aligned}
+ * @f]
  */
 class FilterCoefficientsToPhaseSpectrum {
  public:

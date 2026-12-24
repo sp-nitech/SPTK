@@ -39,15 +39,21 @@ namespace sptk {
  *   \end{array}
  * @f]
  * The LSP coefficients are the roots of the following polynomials:
- * @f{eqnarray}{
- *   P(z)&=&(1-z^{-1})\prod_{m=2,4,\ldots}^M (1-2\cos\omega(m)z^{-1}+z^{-2}), \\
- *   Q(z)&=&(1+z^{-1})\prod_{m=1,3,\ldots}^M (1-2\cos\omega(m)z^{-1}+z^{-2}).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     P(z) &= (1-z^{-1})\prod_{m=2,4,\ldots}^M
+ *             (1-2\cos\omega(m)z^{-1}+z^{-2}), \\
+ *     Q(z) &= (1+z^{-1})\prod_{m=1,3,\ldots}^M
+ *             (1-2\cos\omega(m)z^{-1}+z^{-2}).
+ *   \end{aligned}
+ * @f]
  * The relation between the polynomials and the all-pole filter is
- * @f{eqnarray}{
- *   A(z) &=& 1 + \sum_{m=1}^M a(m) z^{-m} \\
- *        &=& \displaystyle\frac{P(z) + Q(z)}{2}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     A(z) &= 1 + \sum_{m=1}^M a(m) z^{-m} \\
+ *          &= \displaystyle\frac{P(z) + Q(z)}{2}.
+ *   \end{aligned}
+ * @f]
  * The LPC coefficients are derived from the LSP coefficients using the above
  * relation.
  *

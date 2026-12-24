@@ -146,9 +146,15 @@ class EpochTracker {
   // that may be written to files used during debug and development of
   // the algorithm.  If this is set to the empty std::string, no debug
   // signals will be output.
+#if 0
   void set_debug_name(const std::string& debug_name) {
     debug_name_ = debug_name;
   }
+#else
+  void set_debug_name(const std::string& name) {
+    debug_name_ = name;
+  }
+#endif
 
 #if 0
   std::string debug_name(void) { return debug_name_; }

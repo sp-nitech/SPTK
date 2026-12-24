@@ -51,15 +51,17 @@ namespace sptk {
  * @f]
  *
  * The optimal target vectors can be drived in a maximum likelihood sense:
- * @f{eqnarray}{
- *   \hat{\boldsymbol{y}} &=& \mathop{\mathrm{argmax}}_{\boldsymbol{y}} \,
- *     p(\boldsymbol{Y} \,|\, \boldsymbol{X}, \boldsymbol{\lambda}) \\
- *   &=& \mathop{\mathrm{argmax}}_{\boldsymbol{y}}
- *     \sum_{\boldsymbol{m}}
- *     p(\boldsymbol{m} \,|\, \boldsymbol{X}, \boldsymbol{\lambda}) \,
- *     p(\boldsymbol{Y} \,|\, \boldsymbol{X}, \boldsymbol{m},
- *                            \boldsymbol{\lambda}),
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \hat{\boldsymbol{y}} &= \mathop{\mathrm{argmax}}_{\boldsymbol{y}} \,
+ *       p(\boldsymbol{Y} \,|\, \boldsymbol{X}, \boldsymbol{\lambda}) \\
+ *     &= \mathop{\mathrm{argmax}}_{\boldsymbol{y}}
+ *       \sum_{\boldsymbol{m}}
+ *       p(\boldsymbol{m} \,|\, \boldsymbol{X}, \boldsymbol{\lambda}) \,
+ *       p(\boldsymbol{Y} \,|\, \boldsymbol{X}, \boldsymbol{m},
+ *                              \boldsymbol{\lambda}),
+ *   \end{aligned}
+ * @f]
  * where @f$\boldsymbol{\lambda}@f$ is the GMM that models the joint vectors.
  * The mean vector and the covariance matrix of the @f$m@f$-th mixture component
  * are written as
@@ -78,17 +80,19 @@ namespace sptk {
  * @f]
  * To easily compute the ML estimate, the maximum a posteriori approximation is
  * applied:
- * @f{eqnarray}{
- *   \hat{\boldsymbol{y}} &=& \mathop{\mathrm{argmax}}_{\boldsymbol{y}} \,
- *     p(\hat{\boldsymbol{m}} \,|\, \boldsymbol{X}, \boldsymbol{\lambda}) \,
- *     p(\boldsymbol{Y} \,|\, \boldsymbol{X}, \hat{\boldsymbol{m}},
- *                            \boldsymbol{\lambda}) \\
- *   &=& \mathop{\mathrm{argmax}}_{\boldsymbol{y}}
- *     \prod_{t=0}^{T-1}
- *     p(\hat{m}_t \,|\, \boldsymbol{X}_t, \boldsymbol{\lambda}) \,
- *     p(\boldsymbol{Y}_t \,|\, \boldsymbol{X}_t, \hat{m}_t,
- *                              \boldsymbol{\lambda}),
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \hat{\boldsymbol{y}} &= \mathop{\mathrm{argmax}}_{\boldsymbol{y}} \,
+ *       p(\hat{\boldsymbol{m}} \,|\, \boldsymbol{X}, \boldsymbol{\lambda}) \,
+ *       p(\boldsymbol{Y} \,|\, \boldsymbol{X}, \hat{\boldsymbol{m}},
+ *                              \boldsymbol{\lambda}) \\
+ *     &= \mathop{\mathrm{argmax}}_{\boldsymbol{y}}
+ *       \prod_{t=0}^{T-1}
+ *       p(\hat{m}_t \,|\, \boldsymbol{X}_t, \boldsymbol{\lambda}) \,
+ *       p(\boldsymbol{Y}_t \,|\, \boldsymbol{X}_t, \hat{m}_t,
+ *                                \boldsymbol{\lambda}),
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   p(\hat{m}_t \,|\, \boldsymbol{X}_t, \boldsymbol{\lambda}) = \max_m \,
@@ -98,18 +102,21 @@ namespace sptk {
  *       \boldsymbol{\mu}_n^{(X)}, \boldsymbol{\varSigma}_n^{(XX)} \right)},
  * @f]
  * and
- * @f{eqnarray}
- *  p(\boldsymbol{Y}_t \,|\, \boldsymbol{X}_t, m, \boldsymbol{\lambda}) &=&
- *    \mathcal{N} \left( \boldsymbol{Y}_t \,\big|\, \boldsymbol{E}_{m,t}^{(Y)},
- *                \boldsymbol{D}_{m,t}^{(Y)} \right), \\
- *  \boldsymbol{E}_{m,t}^{(Y)} &=&
- *    \boldsymbol{\mu}_m^{(Y)} + \boldsymbol{\varSigma}_m^{(YX)}
- *    \boldsymbol{\varSigma}_m^{(XX)^{-1}}
- *    \left( \boldsymbol{X}_t - \boldsymbol{\mu}_m^{(X)} \right), \\
- *  \boldsymbol{D}_{m,t}^{(Y)} &=&
- *    \boldsymbol{\varSigma}_m^{(YY)} - \boldsymbol{\varSigma}_m^{(YX)}
- *    \boldsymbol{\varSigma}_m^{(XX)^{-1}} \boldsymbol{\varSigma}_m^{(XY)}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *    p(\boldsymbol{Y}_t \,|\, \boldsymbol{X}_t, m, \boldsymbol{\lambda}) &=
+ *      \mathcal{N} \left( \boldsymbol{Y}_t \,\big|\,
+ *                  \boldsymbol{E}_{m,t}^{(Y)},
+ *                  \boldsymbol{D}_{m,t}^{(Y)} \right), \\
+ *    \boldsymbol{E}_{m,t}^{(Y)} &=
+ *      \boldsymbol{\mu}_m^{(Y)} + \boldsymbol{\varSigma}_m^{(YX)}
+ *      \boldsymbol{\varSigma}_m^{(XX)^{-1}}
+ *      \left( \boldsymbol{X}_t - \boldsymbol{\mu}_m^{(X)} \right), \\
+ *    \boldsymbol{D}_{m,t}^{(Y)} &=
+ *      \boldsymbol{\varSigma}_m^{(YY)} - \boldsymbol{\varSigma}_m^{(YX)}
+ *      \boldsymbol{\varSigma}_m^{(XX)^{-1}} \boldsymbol{\varSigma}_m^{(XY)}.
+ *   \end{aligned}
+ * @f]
  * The converted static vector sequence @f$\hat{\boldsymbol{y}}@f$ under the
  * constraint between static and dynamic components is obtained by the maximum
  * likelihood parameter generation algorithm.

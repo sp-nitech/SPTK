@@ -68,12 +68,14 @@ namespace sptk {
  * - Step 3: If the number of vectors in a cluster @f$j@f$ is less than the
  * pre-determined threshold value @f$V@f$, the corresponding codebook vector is
  * updated as
- * @f{eqnarray}{
- *   \boldsymbol{c}_j &=&
- *     \boldsymbol{c}_{i_{max}} - r \boldsymbol{\epsilon}, \\
- *   \boldsymbol{c}_{i_{max}} &=&
- *     \boldsymbol{c}_{i_{max}} + r \boldsymbol{\epsilon},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \boldsymbol{c}_j &=
+ *       \boldsymbol{c}_{i_{max}} - r \boldsymbol{\epsilon}, \\
+ *     \boldsymbol{c}_{i_{max}} &=
+ *       \boldsymbol{c}_{i_{max}} + r \boldsymbol{\epsilon},
+ *   \end{aligned}
+ * @f]
  * where @f$i_{max}@f$ is the index of the cluster that have the largest number
  * of input vectors.
  * - Step 4: Set @f$I \leftarrow 2I@f$. If @f$I \ge I_E@f$ exit, otherwise go to

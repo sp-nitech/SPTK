@@ -50,22 +50,28 @@ namespace sptk {
  *   \log |H(z)| = \log K + \frac{1}{2\gamma} \log |A(z)|^2.
  * @f]
  * If @f$M@f$ is even,
- * @f{eqnarray}{
- *   |A(\omega)|^2 &=& 2^{M} \left\{
- *      \cos^2 \left( \frac{\tilde{\omega}}{2} \right)
- *      \prod_{m=1,3,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2 \right. \\
- *      && \left. + \sin^2 \left( \frac{\tilde{\omega}}{2} \right)
- *      \prod_{m=2,4,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2
- *   \right\},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     |A(\omega)|^2 &= 2^{M} \left\{
+ *        \cos^2 \left( \frac{\tilde{\omega}}{2} \right)
+ *        \prod_{m=1,3,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2
+ *        \right. \\
+ *        & \left. + \sin^2 \left( \frac{\tilde{\omega}}{2} \right)
+ *        \prod_{m=2,4,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2
+ *     \right\},
+ *   \end{aligned}
+ * @f]
  * else
- * @f{eqnarray}{
- *   |A(\omega)|^2 &=& 2^{M-1} \left\{
- *      \prod_{m=1,3,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2 \right. \\
- *      && \left. + \sin^2 \tilde{\omega}
- *      \prod_{m=2,4,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2
- *   \right\},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     |A(\omega)|^2 &= 2^{M-1} \left\{
+ *        \prod_{m=1,3,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2
+ *        \right. \\
+ *        & \left. + \sin^2 \tilde{\omega}
+ *        \prod_{m=2,4,\ldots}^{M} (\cos\tilde{\omega}-\cos\omega(m))^2
+ *     \right\},
+ *   \end{aligned}
+ * @f]
  * where @f$\tilde{\omega}@f$ is the angular frequency warped by the first-order
  * all pass filter:
  * @f[

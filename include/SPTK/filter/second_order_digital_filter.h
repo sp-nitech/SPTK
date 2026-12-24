@@ -26,23 +26,29 @@ namespace sptk {
  * Apply second-order digital filter.
  *
  * The second-order digital fiter is represented as
- * @f{eqnarray}{
- *   H(z) &=& \frac{(1-r_2 e^{j\theta_2}z^{-1})(1-r_2 e^{-j\theta_2}z^{-1})}
- *                 {(1-r_1 e^{j\theta_1}z^{-1})(1-r_1 e^{-j\theta_1}z^{-1})} \\
- *        &=& \frac{1 - 2r_2\cos\theta_2 z^{-1} + r_2^2 z^{-2}}
- *                 {1 - 2r_1\cos\theta_1 z^{-1} + r_1^2 z^{-2}}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= \frac{(1-r_2 e^{j\theta_2}z^{-1})(1-r_2 e^{-j\theta_2}z^{-1})}
+ *                  {(1-r_1 e^{j\theta_1}z^{-1})(1-r_1 e^{-j\theta_1}z^{-1})} \\
+ *          &= \frac{1 - 2r_2\cos\theta_2 z^{-1} + r_2^2 z^{-2}}
+ *                   {1 - 2r_1\cos\theta_1 z^{-1} + r_1^2 z^{-2}}.
+ *   \end{aligned}
+ * @f]
  * The relation between radius @f$r_{(\cdot)}@f$ and the 3-dB bandwidth
  * @f$B_{(\cdot)}@f$ is given by
- * @f{eqnarray}{
- *   r_1 &=& e^{-\pi B_1 / F_s}, \\
- *   r_2 &=& e^{-\pi B_2 / F_s},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     r_1 &= e^{-\pi B_1 / F_s}, \\
+ *     r_2 &= e^{-\pi B_2 / F_s},
+ *   \end{aligned}
+ * @f]
  * where @f$F_s@f$ is the sampling rate. The angle @f$\theta_{(\cdot)}@f$ is
- * @f{eqnarray}{
- *   \theta_1 &=& 2\pi F_1 / F_s, \\
- *   \theta_2 &=& 2\pi F_2 / F_s.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \theta_1 &= 2\pi F_1 / F_s, \\
+ *     \theta_2 &= 2\pi F_2 / F_s.
+ *   \end{aligned}
+ * @f]
  *
  * [1] J. O. Smith, &quot;Relating Pole Radius to Bandwidth,&quot; in
  *     Introduction to digital filters with audio applications,

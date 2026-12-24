@@ -53,18 +53,20 @@ namespace sptk {
  *
  * The @f$\boldsymbol{\lambda}@f$ is iteratively updated by the following
  * update formulae:
- * @f{eqnarray}{
- *   \hat{w}_k &=&
- *      \frac{1}{T} \sum_{t=0}^{T-1} \gamma_{k,t}, \\
- *   \boldsymbol{\mu}_k &=&
- *      \frac{\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t} \boldsymbol{x}_t}
- *           {\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}, \\
- *   \boldsymbol{\varSigma}_k &=&
- *      \frac{\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}
- *            \boldsymbol{x}_t \boldsymbol{x}_t^{\mathsf{T}}}
- *           {\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}
- *      - \boldsymbol{\mu}_t \boldsymbol{\mu}_t^{\mathsf{T}},
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \hat{w}_k &=
+ *        \frac{1}{T} \sum_{t=0}^{T-1} \gamma_{k,t}, \\
+ *     \boldsymbol{\mu}_k &=
+ *        \frac{\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t} \boldsymbol{x}_t}
+ *             {\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}, \\
+ *     \boldsymbol{\varSigma}_k &=
+ *        \frac{\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}
+ *              \boldsymbol{x}_t \boldsymbol{x}_t^{\mathsf{T}}}
+ *             {\displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}
+ *        - \boldsymbol{\mu}_t \boldsymbol{\mu}_t^{\mathsf{T}},
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   \gamma_{k,t} =
@@ -81,23 +83,25 @@ namespace sptk {
  * method. The joint prior density is the product of Dirichlet and
  * normal-Wishart
  * densities. The update formulae are obtained as
- * @f{eqnarray}{
- *   \hat{w}_k &=&
- *      \frac{\xi_k + \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}
- *           {\displaystyle\sum_{k=0}^{K-1} \xi_k + T}, \\
- *   \boldsymbol{\mu}_k &=&
- *      \frac{\xi_k \boldsymbol{\mu}'_k +
- *            \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t} \boldsymbol{x}_t}
- *           {\xi_k + \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}, \\
- *   \boldsymbol{\varSigma}_k &=&
- *      \frac{\xi_k \boldsymbol{\varSigma}'_k +
- *            \xi_k (\boldsymbol{\mu}'_k - \boldsymbol{\mu}_k)
- *                  (\boldsymbol{\mu}'_k - \boldsymbol{\mu}_k)^{\mathsf{T}} +
- *            \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}
- *                  (\boldsymbol{x}_t - \boldsymbol{\mu}_k)
- *                  (\boldsymbol{x}_t - \boldsymbol{\mu}_k)^{\mathsf{T}}}
- *           {\xi_k + \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \hat{w}_k &=
+ *        \frac{\xi_k + \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}
+ *             {\displaystyle\sum_{k=0}^{K-1} \xi_k + T}, \\
+ *     \boldsymbol{\mu}_k &=
+ *        \frac{\xi_k \boldsymbol{\mu}'_k +
+ *              \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t} \boldsymbol{x}_t}
+ *             {\xi_k + \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}, \\
+ *     \boldsymbol{\varSigma}_k &=
+ *        \frac{\xi_k \boldsymbol{\varSigma}'_k +
+ *              \xi_k (\boldsymbol{\mu}'_k - \boldsymbol{\mu}_k)
+ *                    (\boldsymbol{\mu}'_k - \boldsymbol{\mu}_k)^{\mathsf{T}} +
+ *              \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}
+ *                    (\boldsymbol{x}_t - \boldsymbol{\mu}_k)
+ *                    (\boldsymbol{x}_t - \boldsymbol{\mu}_k)^{\mathsf{T}}}
+ *             {\xi_k + \displaystyle\sum_{t=0}^{T-1} \gamma_{k,t}}.
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   \xi_k = \alpha w'_k.

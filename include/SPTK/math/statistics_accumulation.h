@@ -35,11 +35,13 @@ namespace sptk {
  *   \end{array}
  * @f]
  * After running @c Run @f$T@f$ times, the following statistics are obtained:
- * @f{eqnarray}{
- *        S_0 &=& T, \\
- *     S_1(m) &=& \sum_{t=0}^{T-1} x_t(m), \\
- *   S_2(m,n) &=& \sum_{t=0}^{T-1} x_t(m) x_t(n).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *          S_0 &= T, \\
+ *       S_1(m) &= \sum_{t=0}^{T-1} x_t(m), \\
+ *     S_2(m,n) &= \sum_{t=0}^{T-1} x_t(m) x_t(n).
+ *   \end{aligned}
+ * @f]
  * Then, the moments, e.g., mean and covariance, of the input data can be
  * computed from the accumulated statistics @f$\{S_k\}_{k=0}^K@f$.
  */

@@ -44,21 +44,23 @@ namespace sptk {
  *   \tilde{\boldsymbol{c}} = \boldsymbol{A}\boldsymbol{b},
  * @f]
  * where
- * @f{eqnarray}{
- *   \boldsymbol{A} &=& \left[ \begin{array}{ccccc}
- *     1      & \alpha & 0      & \cdots & 0      \\
- *     0      & 1      & \alpha & \ddots & \vdots \\
- *     0      & 0      & 1      & \ddots & 0      \\
- *     \vdots & \vdots & \ddots & \ddots & \alpha \\
- *     0      & 0      & \cdots & 0      & 1      \\
- *   \end{array} \right], \\
- *   \tilde{\boldsymbol{c}} &=& \left[ \begin{array}{cccc}
- *     \tilde{c}(0) & \tilde{c}(1) & \cdots & \tilde{c}(M)
- *   \end{array} \right]^{\mathsf{T}}, \\
- *   \boldsymbol{b} &=& \left[ \begin{array}{cccc}
- *      b(0) & b(1) & \cdots & b(M)
- *   \end{array} \right]^{\mathsf{T}}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     \boldsymbol{A} &= \left[ \begin{array}{ccccc}
+ *       1      & \alpha & 0      & \cdots & 0      \\
+ *       0      & 1      & \alpha & \ddots & \vdots \\
+ *       0      & 0      & 1      & \ddots & 0      \\
+ *       \vdots & \vdots & \ddots & \ddots & \alpha \\
+ *       0      & 0      & \cdots & 0      & 1      \\
+ *     \end{array} \right], \\
+ *     \tilde{\boldsymbol{c}} &= \left[ \begin{array}{cccc}
+ *       \tilde{c}(0) & \tilde{c}(1) & \cdots & \tilde{c}(M)
+ *     \end{array} \right]^{\mathsf{T}}, \\
+ *     \boldsymbol{b} &= \left[ \begin{array}{cccc}
+ *        b(0) & b(1) & \cdots & b(M)
+ *     \end{array} \right]^{\mathsf{T}}.
+ *   \end{aligned}
+ * @f]
  * The transformation is implemented with low computational complexity as
  * follows:
  * @f[

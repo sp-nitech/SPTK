@@ -15,12 +15,12 @@
 # ------------------------------------------------------------------------ #
 
 PYTHON_VERSION     := 3.11
-BATS_VERSION       := 1.13.0
-CPPCHECK_VERSION   := 2.18.0
-DOXYGEN_VERSION    := 1.15.0
+BATS_VERSION       := 1.14.0
+CPPCHECK_VERSION   := 2.23.0
+DOXYGEN_VERSION    := 1.18.0
 PINACT_VERSION     := 5.0.2
-SHELLCHECK_VERSION := 0.11.0
-SHFMT_VERSION      := 3.12.0
+SHELLCHECK_VERSION := 0.12.0
+SHFMT_VERSION      := 3.15.0
 JOBS               := 4
 
 PIP_TIME_LIMIT := --uploaded-prior-to=$(shell date -u -d '14 days ago' '+%Y-%m-%dT%H:%M:%SZ')

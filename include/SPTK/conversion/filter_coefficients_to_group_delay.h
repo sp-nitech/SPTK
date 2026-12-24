@@ -44,10 +44,12 @@ namespace sptk {
  * where @f$L@f$ is the FFT length.
  *
  * The general form of transfer function is given by
- * @f{eqnarray}{
- *   H(z) &=& \frac{\sum_{m=0}^M b(m) z^{-m}}{\sum_{n=0}^N a(n) z^{-n}} \\
- *        &=& \frac{B(z)}{A(z)}.
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= \frac{\sum_{m=0}^M b(m) z^{-m}}{\sum_{n=0}^N a(n) z^{-n}} \\
+ *          &= \frac{B(z)}{A(z)}.
+ *   \end{aligned}
+ * @f]
  * The group delay is then represented as
  * @f[
  *   D(z) = \frac{C_R(z) C'_R(z) + C_I(z) C'_I(z)}{C_R^2(z) + C_I^2(z)}

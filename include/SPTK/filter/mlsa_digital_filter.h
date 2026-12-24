@@ -27,10 +27,12 @@ namespace sptk {
  * Apply MLSA digital filter for speech synthesis to signals.
  *
  * The transfer function @f$H(z)@f$ of an MLSA filter is
- * @f{eqnarray}{
- *   H(z) &=& \exp \sum_{m=0}^M b(m) \varPhi_m(z) \\
- *        &\equiv& K \cdot D(z)
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     H(z) &= \exp \sum_{m=0}^M b(m) \varPhi_m(z) \\
+ *          &\equiv K \cdot D(z)
+ *   \end{aligned}
+ * @f]
  * where
  * @f[
  *   \varPhi_m(z) = \left\{ \begin{array}{ll}
@@ -39,10 +41,12 @@ namespace sptk {
  *   \end{array} \right.
  * @f]
  * and
- * @f{eqnarray}{
- *      K &=& \exp \, b(0), \\
- *   D(z) &=& \exp \sum_{m=1}^M b(m) \varPhi_m(z).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *        K &= \exp \, b(0), \\
+ *     D(z) &= \exp \sum_{m=1}^M b(m) \varPhi_m(z).
+ *   \end{aligned}
+ * @f]
  * The filter @f$D(z)@f$ can be implemented by approximating exponential
  * function as an @f$L@f$-th order rational function @f$R_L(\cdot)@f$ using
  * the modified Pade approximation:
@@ -59,10 +63,12 @@ namespace sptk {
  *   F(z) = F_1(z) + F_2(z)
  * @f]
  * where
- * @f{eqnarray}{
- *   F_1(z) &=& b(1) \varPhi_1(z), \\
- *   F_2(z) &=& \exp \sum_{m=2}^M b(m) \varPhi_m(z).
- * @f}
+ * @f[
+ *   \begin{aligned}
+ *     F_1(z) &= b(1) \varPhi_1(z), \\
+ *     F_2(z) &= \exp \sum_{m=2}^M b(m) \varPhi_m(z).
+ *   \end{aligned}
+ * @f]
  *
  * Given the @f$M@f$-th order MLSA filter coefficients,
  * @f[
