@@ -70,9 +70,9 @@ bool InverseDiscreteFourierTransform::Run(
     for (int k(0); k < dft_length_; ++k) {
       const int index(k * n % dft_length_);
       sum_x +=
-          input_x[k] * cosine_table_[index] + input_y[k] * sine_table_[index];
+          input_x[k] * cosine_table_[index] - input_y[k] * sine_table_[index];
       sum_y +=
-          input_x[k] * sine_table_[index] - input_y[k] * cosine_table_[index];
+          input_x[k] * sine_table_[index] + input_y[k] * cosine_table_[index];
     }
     output_x[n] = sum_x / dft_length_;
     output_y[n] = sum_y / dft_length_;
